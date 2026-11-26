@@ -99,7 +99,8 @@ Tooltip {
 
                         IconImage {
                             implicitSize: 16
-                            source: item.modelData.icon || Qt.resolvedUrl(Quickshell.shellPath("Icons/image-missing.svg"))
+                            source: item.modelData.icon ?? ""
+                            visible: item.modelData.icon ?? false
                         }
 
                         Text {
