@@ -2,15 +2,22 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.VectorImage
 import Quickshell
+import Quickshell.Networking
 import "../../services" as Services
 import "UI" as UI
 
 Tooltip {
     Item {
+        id: root
         anchors.fill: parent
-        implicitWidth: Math.max(380, column.implicitWidth)
+        implicitWidth: Math.max(360, column.implicitWidth)
         implicitHeight: column.implicitHeight
+
+        property list<WifiDevice> devices: Networking.devices.values.filter(n => n.type === DeviceType.Wifi)
+        property int selected: 0
+        property WifiDevice device: devices[selected]
 
         ColumnLayout {
             id: column
@@ -28,35 +35,67 @@ Tooltip {
                     Layout.fillWidth: true
                     spacing: 6
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: "WiFi"
-                        color: "white"
-                        font.pixelSize: 16
-                        font.bold: true
+                    RowLayout {
+                        spacing: 6
+                        
+                        Text {
+                            text: "WiFi:"
+                            color: "white"
+                            font.pixelSize: 16
+                            font.bold: true
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.device.name
+                            color: "#808080"
+                            font.pixelSize: 16
+                        }
                     }
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: Services.Iwd.statusText
-                        color: "#808080"
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
+                    RowLayout {
+                        spacing: 6
+
+                        Text {
+                            text: "Mode:"
+                            color: "white"
+                            font.pixelSize: 12
+                            font.bold: true
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: WifiDeviceMode.toString(root.device.mode)
+                            color: "#808080"
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                        }
                     }
-                }
 
-                UI.Button {
-                    source: Qt.resolvedUrl(Quickshell.shellPath("Icons/refresh.svg"))
-                    iconSize: 16
-                    visible: Services.Iwd.powered
+                    RowLayout {
+                        spacing: 6
 
-                    onClicked: () => Services.Iwd.refresh()
+                        Text {
+                            text: "Status:"
+                            color: "white"
+                            font.pixelSize: 12
+                            font.bold: true
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: ConnectionState.toString(root.device.state)
+                            color: "#808080"
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                        }
+                    }
                 }
 
                 UI.Toggle {
                     acceptedButtons: Qt.LeftButton
-                    onClicked: () => Services.Iwd.setPowered(!Services.Iwd.powered)
-                    checked: Services.Iwd.powered
+                    onClicked: () => {root.device.scannerEnabled = !root.device.scannerEnabled}
+                    checked: root.device.scannerEnabled
                 }
             }
 
@@ -64,150 +103,146 @@ Tooltip {
                 Layout.fillWidth: true
                 implicitHeight: 1
                 color: '#afafaf'
-                visible: Services.Iwd.powered
             }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.margins: 20
-                visible: Services.Iwd.powered
+            ColumnLayout {
 
                 Text {
                     Layout.fillWidth: true
+                    Layout.margins: 20
                     text: "Networks"
                     color: "white"
                     font.pixelSize: 14
                     font.bold: true
                 }
 
-                UI.Button {
-                    text: "Scan"
-                    textSize: 12
+                ListView {
+                    id: list
+                    Layout.fillWidth: true
+                    Layout.margins: 20
+                    Layout.topMargin: 0
+                    Layout.preferredHeight: 260
+                    clip: true
 
-                    onClicked: () => Services.Iwd.scan()
-                }
-            }
+                    model: root.device.networks
 
-            ListView {
-                id: list
-                Layout.fillWidth: true
-                Layout.margins: 20
-                Layout.topMargin: 0
-                implicitHeight: Math.min(contentHeight, 260)
-                clip: true
+                    highlight: Rectangle {
+                        radius: 8
+                        color: '#1e1e1e'
+                        visible: list.currentIndex >= 0
 
-                visible: Services.Iwd.powered && count !== 0
-
-                model: Services.Iwd.networks
-
-                highlight: Rectangle {
-                    radius: 8
-                    color: '#1e1e1e'
-                    visible: list.currentIndex >= 0
-
-                    Rectangle {
-                        width: 3
-                        height: 24
-                        radius: 2
-                        color: "#808080"
-                        anchors.left: parent.left
-                        anchors.leftMargin: 2
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                }
-
-                delegate: Rectangle {
-                    id: node
-                    required property var index
-                    required property var modelData
-
-                    width: ListView.view.width
-                    implicitHeight: 42
-                    radius: 6
-
-                    color: "transparent"
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Services.Iwd.connect(node.modelData.ssid)
-                        onPositionChanged: list.currentIndex = node.index
+                        Rectangle {
+                            width: 3
+                            height: 24
+                            radius: 2
+                            color: "#808080"
+                            anchors.left: parent.left
+                            anchors.leftMargin: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
                     }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
+                    delegate: Rectangle {
+                        id: node
+                        required property var index
+                        required property WifiNetwork modelData
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 2
+                        width: ListView.view.width
+                        implicitHeight: 42
+                        radius: 6
 
-                            Text {
+                        color: "transparent"
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (node.modelData.security == WifiSecurityType.Open || node.modelData.known) {
+                                    node.modelData.connect()
+                                    return
+                                }
+
+                                Services.Network.requestPsk(node.modelData)
+                            }
+                            onPositionChanged: list.currentIndex = node.index
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 8
+
+                            VectorImage {
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
+                                Layout.alignment: Qt.AlignVCenter
+                                preferredRendererType: VectorImage.CurveRenderer
+                                source: node.modelData.signalStrength >= 0.6
+                                    ? Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi.svg"))
+                                    : node.modelData.signalStrength >= 0.3
+                                    ? Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi-medium.svg"))
+                                    : Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi-low.svg"))
+                            }
+
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                text: node.modelData.ssid
-                                color: node.modelData.ssid === Services.Iwd.connectedNetwork
-                                    ? "#a6f3b0"
-                                    : "white"
-                                font.pixelSize: 13
-                                elide: Text.ElideRight
+                                spacing: 2
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: node.modelData.name
+                                    color: node.modelData.connected
+                                        ? "#a6f3b0"
+                                        : "white"
+                                    font.pixelSize: 14
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: WifiSecurityType.toString(node.modelData.security)
+                                    color: "#808080"
+                                    font.pixelSize: 12
+                                    elide: Text.ElideRight
+                                }
                             }
 
                             Text {
-                                Layout.fillWidth: true
-                                text: node.modelData.security
+                                text: ConnectionState.toString(node.modelData.state)
                                 color: "#808080"
-                                font.pixelSize: 11
+                                font.pixelSize: 12
                                 elide: Text.ElideRight
                             }
-                        }
 
-                        UI.Button {
-                            source: Qt.resolvedUrl(Quickshell.shellPath("Icons/trash.svg"))
-                            visible: Services.Iwd.isKnown(node.modelData.ssid)
+                            UI.Button {
+                                source: Qt.resolvedUrl(Quickshell.shellPath("Icons/trash.svg"))
+                                visible: node.modelData.known
 
-                            onClicked: () => Services.Iwd.remove(node.modelData.ssid)
+                                onClicked: () => node.modelData.forget()
+                            }
                         }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: list.count === 0
+                        text: "No networks found"
+                        color: "#808080"
+                        font.pixelSize: 12
                     }
                 }
             }
 
-            Text {
+            UI.Button {
                 Layout.fillWidth: true
                 Layout.margins: 20
-                Layout.topMargin: 0
-                horizontalAlignment: Text.AlignHCenter
-                visible: Services.Iwd.powered && list.count === 0
-                text: "No networks found"
-                color: "#888"
-                font.pixelSize: 12
-            }
+                visible: root.device.connected
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.margins: 20
-                Layout.topMargin: 0
-                implicitHeight: 32
-                radius: 6
-                color: disconnectMouse.containsMouse ? "#7f4f4f" : "#5a3535"
-                visible: Services.Iwd.connected
+                text: "Disconnect"
 
-                Text {
-                    anchors.centerIn: parent
-                    text: "Disconnect from " + Services.Iwd.connectedNetwork
-                    color: "white"
-                    font.pixelSize: 12
-                }
-
-                MouseArea {
-                    id: disconnectMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Services.Iwd.disconnect()
-                }
+                onClicked: () => root.device.disconnect()
             }
         }
     }

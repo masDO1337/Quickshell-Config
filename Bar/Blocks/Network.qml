@@ -2,9 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.VectorImage
 import Quickshell
+import Quickshell.Networking
 import "../PopupWindows"
-import "../../services" as Services
 import "UI" as UI
 
 Item {
@@ -13,54 +14,110 @@ Item {
     Layout.fillHeight: true
     Layout.preferredWidth: box.implicitWidth
 
-    property list<url> icons : [
-        Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi-slash.svg")),
-        Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired.svg")),
-        Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi.svg")),
-        Qt.resolvedUrl(Quickshell.shellPath("Icons/globe.svg"))
-    ]
+    visible: !(Networking.connectivity == NetworkConnectivity.None || Networking.connectivity == NetworkConnectivity.Unknown)
 
     UI.Button {
         id: box
         anchors.centerIn: parent
 
-        source: root.icons[Services.Iwd.netType]
+        source: Networking.connectivity == NetworkConnectivity.Limited ? Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired-none.svg")) : Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired.svg"))
 
-        text: Services.Iwd.netType === 2 && Services.Iwd.connected ? Services.Iwd.connectedNetwork : ""
-        textColor:"#a6f3b0"
-
-        onClicked: () => { if (Services.Iwd.deviceFound) networkPanel.toggle() }
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (mouse) => {
+            if (Networking.wifiHardwareEnabled && mouse.button === Qt.LeftButton) networkPanel.toggle()
+            if (Networking.canCheckConnectivity || mouse.button === Qt.RightButton) Networking.checkConnectivity()
+        }
     }
 
     Tooltip {
         parentItem: root
-
-        hover: box.mouse.containsMouse && Services.Iwd.netType !== 2
+        hover: box.mouse.containsMouse
 
         Item {
             anchors.fill: parent
-            implicitWidth: column.implicitWidth + 20
-            implicitHeight: column.implicitHeight + 20
+            implicitWidth: column.implicitWidth
+            implicitHeight: column.implicitHeight
 
             ColumnLayout {
                 id: column
-                anchors.centerIn: parent
-                spacing: 6
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                spacing: 0
+                
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.margins: 20
+                    Layout.alignment: Qt.AlignCenter
 
-                Text {
-                    text: `${Services.Iwd.netIface}`
-                    color: "#fff"
-                    font.pixelSize: 16
-                    font.bold: true
-                    Layout.alignment: Qt.AlignHCenter
+                    Text {
+                        text: "Status:"
+                        color: "white"
+                        font.pixelSize: 16
+                        font.bold: true
+                    }
+
+                    Text {
+                        text: NetworkConnectivity.toString(Networking.connectivity)
+                        color: "#808080"
+                        font.pixelSize: 16
+                        font.bold: true
+                    }
                 }
 
-                Text {
+                Rectangle {
                     Layout.fillWidth: true
-                    text: Services.Iwd.netIp
-                    color: "#808080"
-                    font.pixelSize: 12
-                    visible: Services.Iwd.netIp !== ""
+                    implicitHeight: 1
+                    color: '#afafaf'
+                    visible: Networking.devices.values.length > 0
+                }
+
+                ColumnLayout {
+                    Layout.margins: 20
+                    spacing: 10
+
+                    Repeater {
+                        model: Networking.devices
+
+                        RowLayout {
+                            id: item
+                            required property NetworkDevice modelData
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            VectorImage {
+                                Layout.preferredWidth: 15
+                                Layout.preferredHeight: 15
+                                preferredRendererType: VectorImage.CurveRenderer
+                                source: item.modelData.type == DeviceType.Wifi 
+                                    ? item.modelData.connected 
+                                    ? Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi.svg")) 
+                                    : Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi-slash.svg"))
+                                    : Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired.svg"))
+                            }
+
+                            Text {
+                                text: item.modelData.name
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: "white"
+                            }
+
+                            Text {
+                                text: item.modelData.address
+                                color: "#808080"
+                                font.pixelSize: 12
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            Text {
+                                text: ConnectionState.toString(item.modelData.state)
+                                color: item.modelData.connected ? "#AEF3A6" : "#808080"
+                                font.pixelSize: 12
+                            }
+                        }
+                    }
                 }
             }
         }

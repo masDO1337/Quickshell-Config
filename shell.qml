@@ -9,12 +9,17 @@ import "Bar"
 import "AppLauncher"
 import "Notifications"
 import "PowerMenu"
-import "Polkit"
+import "Dialog"
 import "Screenshot"
 import "Wallpaper"
+import "services" as Services
 
 ShellRoot {
     id: root
+
+    Component.onCompleted: {
+        void Services.Polkit.agent
+    }
 
     property list<Bar> bar: []
     property list<AppLauncher> appLauncher: []
@@ -53,7 +58,7 @@ ShellRoot {
             id: scope
             property ShellScreen modelData
 
-            Polkit { screen: scope.modelData }
+            Dialog { screen: scope.modelData }
 
             Notifications { screen: scope.modelData }
 
@@ -63,6 +68,7 @@ ShellRoot {
                 Component.onCompleted: root.bar.push(bar)
                 Component.onDestruction: root.remove(root.bar, bar)
             }
+            
             property Wallpaper wallpaper: Wallpaper {
                 screen: scope.modelData
             }

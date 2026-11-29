@@ -5,11 +5,12 @@ import Quickshell.Widgets
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../services" as Services
+import "Components"
 
 PanelWindow {
     id: root
     
-    visible: Services.Polkit.visible
+    visible: Services.Dialog.visible
     focusable: true
 
     anchors {
@@ -21,7 +22,7 @@ PanelWindow {
     
     color: '#50000000'
 
-    WlrLayershell.namespace: "quickshell-polkit-agent"
+    WlrLayershell.namespace: "quickshell-dialog"
 
     Rectangle {
         id: body
@@ -53,12 +54,12 @@ PanelWindow {
 
                 IconImage {
                     implicitSize: 32
-                    source: Qt.resolvedUrl(Services.Polkit.iconName)
-                    visible: Services.Polkit.iconName !== ""
+                    source: Qt.resolvedUrl(Services.Dialog.message?.icon ?? "")
+                    visible: Services.Dialog.message?.icon !== ""
                 }
 
                 Text {
-                    text: Services.Polkit.title
+                    text: Services.Dialog.message?.title ?? ""
                     color: "white"
                     font.pixelSize: 20
                     font.bold: true
@@ -70,35 +71,27 @@ PanelWindow {
                 wrapMode: Text.WordWrap
                 color: "#fff"
                 font.pixelSize: 14
-                text: Services.Polkit.message
+                text: Services.Dialog.message?.message ?? ""
             }
 
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                color: Services.Polkit.supplementaryIsError ? "#f38ba8" : '#828282'
-                text: Services.Polkit.supplementaryMessage
+                color: Services.Dialog.message?.supplementaryIsError ? "#f38ba8" : '#828282'
+                text: Services.Dialog.message?.supplementaryMessage ?? ""
                 font.pixelSize: 14
                 visible: text.length > 0
             }
 
-            Text {
-                visible: Services.Polkit.responseRequired && Services.Polkit.failed
-                text: "Authentication failed, try again"
-                color: "#ff6666"
-                font.pixelSize: 12
-                Layout.fillWidth: true
-            }
-
             Repeater {
-                model: Services.Polkit.inputs
+                model: Services.Dialog.message?.inputs
 
                 InputBox {
                     id: input
-                    required property var modelData
+                    required property Input modelData
 
                     Layout.fillWidth: true
-                    visible: Services.Polkit.responseRequired
+                    visible: Services.Dialog.message?.responseRequired
                     inputPrompt: modelData.prompt ?? ""
                     echoMode: modelData.isPassword ?? false
                         ? TextInput.Password
@@ -114,7 +107,7 @@ PanelWindow {
                     }
 
                     onReturnPressed: () => {
-                        Services.Polkit.submit(text)
+                        Services.Dialog.message?.submit(text)
                         text = ""
                     }
                 }
@@ -125,17 +118,17 @@ PanelWindow {
                 spacing: 10
 
                 ButtonBox {
-                    text: "Cancel"
+                    text: Services.Dialog.message?.cancelText ?? ""
                     onClicked: () => {
-                        Services.Polkit.cancel()
+                        Services.Dialog.cancel()
                     }
                 }
 
                 ButtonBox {
-                    text: Services.Polkit.acceptText
-                    visible: Services.Polkit.responseRequired
+                    text: Services.Dialog.message?.acceptText ?? ""
+                    visible: Services.Dialog.message?.responseRequired ?? false
                     onClicked: () => {
-                        Services.Polkit.submit("")
+                        Services.Dialog.message.submit("")
                     }
                 }
             }

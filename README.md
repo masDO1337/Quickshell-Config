@@ -20,7 +20,7 @@ A personal Quickshell desktop configuration built for Hyprland. It provides a co
 - `AppLauncher/` — searchable application launcher UI
 - `Notifications/` — notification popup and handling
 - `PowerMenu/` — power actions and menu UI
-- `Polkit/` — authentication integration
+- `Dialog/` — dialog/authentication integration
 - `Screenshot/` — screenshot utility with region/window selection
 - `Wallpaper/` — per-monitor wallpaper display and picker
 - `services/` — application/service logic used by the UI

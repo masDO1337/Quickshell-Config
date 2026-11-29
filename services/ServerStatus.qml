@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../Dialog/Components"
 
 Singleton {
     id: root
@@ -37,55 +38,50 @@ Singleton {
     property int serverIndex: -1
     property bool checkOne: false
 
-    property Polkit.Message message: Polkit.Message {
+    property Message message: Message {
         title: "Add Server"
         message: `Enter IP and Port for server`
+        acceptText: "Add"
         inputs: [
-            Polkit.Input {
+            Input {
+                name: "ip"
                 prompt: "IP: "
                 isPassword: false
             },
-            Polkit.Input {
+            Input {
+                name: "port"
                 prompt: "Port: "
+                defaultValue: "25565"
                 isPassword: false
             }
         ]
         responseCallback: response => {
             if (!response.accepted)
                 return
-            if (response.data[0] === "") {
-                Polkit.error("Empty IP address")
-                return
-            }
 
-            if (response.data[1] === "") {
-                Polkit.error("Empty port")
-                return
-            }
-
-            const matchIP = response.data[0].match(/^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/)
-            const matchPort = response.data[1].match(/^(?:6553[0-5]|655[0-2]\d|65[0-4]\d{2}|6[0-4]\d{3}|[1-9]\d{0,3}|[1-5]\d{4})$/)
+            const matchIP = response.data.ip.match(/^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/)
+            const matchPort = response.data.port.match(/^(?:6553[0-5]|655[0-2]\d|65[0-4]\d{2}|6[0-4]\d{3}|[1-9]\d{0,3}|[1-5]\d{4})$/)
 
             if (!matchIP) {
-                Polkit.error("Invalid IP address")
+                Dialog.error(root.message, "Invalid IP address")
                 return
             }
 
             if (!matchPort) {
-                Polkit.error("Invalid port")
+                Dialog.error(root.message, "Invalid port")
                 return
             }
 
             for (const server of root.servers) {
-                if (server.host === response.data[0] && Number(server.port) === Number(response.data[1])) {
-                    Polkit.error("Server is already in the list")
+                if (server.host === response.data.ip && Number(server.port) === Number(response.data.port)) {
+                    Dialog.error(root.message, "Server is already in the list")
                     return
                 }
             }
 
             var newServers = {
-                host: response.data[0],
-                port: Number(response.data[1]),
+                host: response.data.ip,
+                port: Number(response.data.port),
                 lastChecked: null,
                 latency: -1,
                 checking: false,
@@ -99,15 +95,13 @@ Singleton {
 
             root.file.adapter.servers.push(newServers)
 
-            Polkit.accept(`Server ${newServers.host}:${newServers.port} is added to the list!`)
+            Dialog.accept(root.message, `Server ${newServers.host}:${newServers.port} is added to the list!`)
         }
     }
 
     function addServer() {
         message.clear()
-        message.inputs[0].value = ''
-        message.inputs[1].value = 25565
-        Polkit.request(message)
+        Dialog.request(message)
     }
 
     function removeServer(index) {

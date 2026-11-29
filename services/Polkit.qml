@@ -1,124 +1,143 @@
+
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Services.Polkit
+import "../Dialog/Components"
 
 Singleton {
     id: root
 
-    PolkitAgent {
-        id: agent
+    readonly property AuthFlow flow: agent.flow
 
-        onIsActiveChanged: {
-            if (root.manualMode) root.manualMode = false
+    property PolkitAgent agent: PolkitAgent {
+        onAuthenticationRequestStarted: {
+            root.beginAuthentication()
         }
     }
 
-    property bool manualMode: false
-    property bool visible: manualMode || agent.isActive
+    property Message authenticationMessage: Message {
+        title: "Authentication required"
+        acceptText: "Authenticate"
+        cancelText: "Cancel"
 
-    property AuthFlow flow: agent.flow
+        inputs: [
+            Input {
+                name: "response"
+                prompt: "Password"
+                isPassword: true
+                focus: true
+                required: false
+            }
+        ]
 
-    component Input: QtObject {
-        property string prompt: "Input "
-        property string value: ""
-        property bool isPassword: false
-        property bool focus: true
-    }
+        cancellableWhileProcessing: true
 
-    property Input flowInput: Input {
-        prompt: root.flow?.inputPrompt ?? "Input "
-        isPassword: !root.flow?.responseVisible ?? true
-    }
+        responseCallback: response => {
+            const flow = root.flow
 
-    component Message: QtObject {
-        property string title: "Title"
-        property string message: "Message"
-        property bool supplementaryIsError: false
-        property string supplementaryMessage: ""
-        property list<Input> inputs: []
-        property bool responseRequired: true
+            if (!flow || flow.isCompleted)
+                return
 
-        property var responseCallback: null
+            if (!response.accepted) {
+                flow.cancelAuthenticationRequest()
+                return
+            }
 
-        function clear() {
-            supplementaryIsError = false
-            supplementaryMessage = ""
-            responseRequired = true
-        }
+            root.authenticationMessage.inputs[0].value = ""
 
-        function submit() {
-            responseRequired = false
-            if (responseCallback) responseCallback({ accepted: true, data: inputs.map(i => i.value) })
-        }
-        
-        function cancel() {
-            responseRequired = false
-            if (responseCallback) responseCallback({ accepted: false, data: [] })
-        }
-
-        function setSupplementaryMessage(text, isError) {
-            supplementaryMessage = text
-            supplementaryIsError = isError
+            if (flow.isResponseRequired)
+                flow.submit(response.data.response)
         }
     }
 
-    property Message manual: Message {}
-    
-    readonly property string iconName:             manualMode ? Quickshell.shellPath("Icons/aperture.svg") : Quickshell.iconPath(flow?.iconName ?? "", true)
-    readonly property string title:                manualMode ? manual.title                               : "Authentication Required"
-    readonly property string message:              manualMode ? manual.message                             : flow?.message ?? "Authentication is required"
-    readonly property bool   supplementaryIsError: manualMode ? manual.supplementaryIsError                : flow?.supplementaryIsError ?? false
-    readonly property string supplementaryMessage: manualMode ? manual.supplementaryMessage                : flow?.supplementaryMessage ?? ""
-    readonly property list<Input> inputs:          manualMode ? manual.inputs                              : [flowInput]
-    readonly property bool   failed:               manualMode ? false                                      : flow?.failed ?? false
-    readonly property bool   responseRequired:     manualMode ? manual.responseRequired                    : flow?.isResponseRequired ?? false
-    readonly property string acceptText:           manualMode ? "Accept"                                   : "Authenticate"
+    function beginAuthentication() {
+        if (!flow)
+            return
 
-    function request(message: Message) {
-        manual = message
-        manualMode = true
+        const m = authenticationMessage
+
+        m.clear()
+        m.message = flow.message
+        m.icon = Quickshell.iconPath(
+            flow.iconName || "dialog-password"
+        )
+
+        if (!Dialog.request(m)) {
+            flow.cancelAuthenticationRequest()
+            return
+        }
+
+        syncFlow()
     }
 
-    function submit(value: string) {
-        if (manualMode) {
-            manual.submit()
-        } else if (flow) {
-            if (value === "") value = inputs[0].value
-            flow.submit(value)
-            flowInput.value = ""
+    function syncFlow() {
+        const f = flow
+        const m = authenticationMessage
+
+        if (!f || f.isCompleted ||
+            Dialog.message !== m)
+            return
+
+        const input = m.inputs[0]
+
+        input.prompt = f.inputPrompt
+        input.isPassword = !f.responseVisible
+
+        m.setSupplementaryMessage(
+            f.supplementaryMessage,
+            f.supplementaryIsError
+        )
+
+        if (f.isResponseRequired) {
+            m.state = f.supplementaryIsError
+                ? Message.Error
+                : Message.Waiting
+        } else {
+            m.state = Message.Processing
         }
     }
 
-    function cancel() {
-        if (manualMode) {
-            manual.cancel()
-            manualMode = false
-        } else if (flow) flow.cancelAuthenticationRequest()
+    function finishAuthentication() {
+        console.log("done")
+        Dialog.accept(authenticationMessage, "Password was accepted")
     }
 
-    function accept(text: string) {
-        if (manualMode) {
-            manual.setSupplementaryMessage(text, false)
-            timer.running = true
+    property Connections flowConnections: Connections {
+        target: root.flow
+
+        function onIsResponseRequiredChanged() {
+            root.syncFlow()
+        }
+
+        function onInputPromptChanged() {
+            root.syncFlow()
+        }
+
+        function onResponseVisibleChanged() {
+            root.syncFlow()
+        }
+
+        function onSupplementaryMessageChanged() {
+            root.syncFlow()
+        }
+
+        function onSupplementaryIsErrorChanged() {
+            root.syncFlow()
+        }
+
+        function onAuthenticationFailed() {
+            root.authenticationMessage.inputs[0].value = ""
+            root.syncFlow()
+        }
+
+        function onAuthenticationSucceeded() {
+            root.finishAuthentication()
+        }
+
+        function onAuthenticationRequestCancelled() {
+            root.finishAuthentication()
         }
     }
-
-    function error(text: string) {
-        if (manualMode) {
-            manual.responseRequired = true
-            manual.setSupplementaryMessage(text, true)
-        }
-    }
-
-    property Timer timer: Timer {
-        running: false
-        interval: 2000
-        onTriggered: {
-            root.manualMode = false
-        }
-    }
-
-    //Component.onCompleted: request(manual)
 }
