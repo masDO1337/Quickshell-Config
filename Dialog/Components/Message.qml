@@ -49,8 +49,7 @@ QtObject {
         supplementaryMessage = ""
         state = Message.Idle
 
-        for (const input of inputs)
-            input.reset()
+        for (const input of inputs) input.reset()
     }
 
     function open() {

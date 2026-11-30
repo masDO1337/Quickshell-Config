@@ -1,4 +1,3 @@
-
 pragma Singleton
 
 import QtQuick
@@ -9,135 +8,101 @@ import "../Dialog/Components"
 Singleton {
     id: root
 
-    readonly property AuthFlow flow: agent.flow
+    property AuthFlow flow: null
 
     property PolkitAgent agent: PolkitAgent {
         onAuthenticationRequestStarted: {
+            root.flow = flow
             root.beginAuthentication()
         }
     }
 
-    property Message authenticationMessage: Message {
+    property Message message: Message {
         title: "Authentication required"
+        icon: Quickshell.iconPath(root.flow?.iconName || "dialog-password")
+        message: root.flow?.message ?? "Authentication is required"
         acceptText: "Authenticate"
         cancelText: "Cancel"
+
+        supplementaryIsError: root.flow?.supplementaryIsError ?? false
+        supplementaryMessage: root.flow?.supplementaryMessage ?? ""
 
         inputs: [
             Input {
                 name: "response"
-                prompt: "Password"
-                isPassword: true
+                prompt: root.flow?.inputPrompt ?? "Password"
+                isPassword: !root.flow?.responseVisible ?? true
                 focus: true
-                required: false
+                required: true
             }
         ]
 
         cancellableWhileProcessing: true
 
         responseCallback: response => {
-            const flow = root.flow
-
-            if (!flow || flow.isCompleted)
-                return
-
-            if (!response.accepted) {
-                flow.cancelAuthenticationRequest()
+            if (!root.flow || root.flow.isCompleted) {
+                root.flow = null
                 return
             }
 
-            root.authenticationMessage.inputs[0].value = ""
+            if (!response.accepted) {
+                root.flow.cancelAuthenticationRequest()
+                return
+            }
 
-            if (flow.isResponseRequired)
-                flow.submit(response.data.response)
+            if (root.flow.isResponseRequired) root.flow.submit(response.data.response)
         }
     }
 
     function beginAuthentication() {
-        if (!flow)
-            return
+        if (!flow) return
 
-        const m = authenticationMessage
+        message.clear()
 
-        m.clear()
-        m.message = flow.message
-        m.icon = Quickshell.iconPath(
-            flow.iconName || "dialog-password"
-        )
-
-        if (!Dialog.request(m)) {
+        if (!Dialog.request(message)) {
             flow.cancelAuthenticationRequest()
             return
         }
-
-        syncFlow()
     }
 
-    function syncFlow() {
-        const f = flow
-        const m = authenticationMessage
+    function finishAuthentication(successful: bool) {
+        root.message.inputs[0].value = ""
 
-        if (!f || f.isCompleted ||
-            Dialog.message !== m)
-            return
-
-        const input = m.inputs[0]
-
-        input.prompt = f.inputPrompt
-        input.isPassword = !f.responseVisible
-
-        m.setSupplementaryMessage(
-            f.supplementaryMessage,
-            f.supplementaryIsError
-        )
-
-        if (f.isResponseRequired) {
-            m.state = f.supplementaryIsError
-                ? Message.Error
-                : Message.Waiting
-        } else {
-            m.state = Message.Processing
+        if (Dialog.message === root.message) {
+            if (successful) {
+                Dialog.accept(root.message, "Authentication successful")
+            } else {
+                Dialog.close(root.message)
+            }
         }
+
+        root.flow = null
     }
 
-    function finishAuthentication() {
-        console.log("done")
-        Dialog.accept(authenticationMessage, "Password was accepted")
-    }
-
-    property Connections flowConnections: Connections {
+    Connections {
         target: root.flow
 
         function onIsResponseRequiredChanged() {
-            root.syncFlow()
-        }
+            if (!root.flow || root.flow.isCompleted || Dialog.message !== root.message) return
 
-        function onInputPromptChanged() {
-            root.syncFlow()
-        }
-
-        function onResponseVisibleChanged() {
-            root.syncFlow()
-        }
-
-        function onSupplementaryMessageChanged() {
-            root.syncFlow()
-        }
-
-        function onSupplementaryIsErrorChanged() {
-            root.syncFlow()
+            if (root.flow.isResponseRequired) {
+                root.message.state = root.flow.failed ? Message.Error : Message.Waiting
+            } else {
+                root.message.state = Message.Processing
+            }
         }
 
         function onAuthenticationFailed() {
-            root.authenticationMessage.inputs[0].value = ""
-            root.syncFlow()
+            root.message.inputs[0].value = ""
+            Dialog.error(root.message, root.flow?.supplementaryMessage ?? "Authentication failed, try again")
         }
 
-        function onAuthenticationSucceeded() {
-            root.finishAuthentication()
+        function onIsCompletedChanged() {
+            root.finishAuthentication(true)
         }
 
         function onAuthenticationRequestCancelled() {
-            root.finishAuthentication()
+            root.finishAuthentication(false)
         }
     }
 }

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -6,9 +8,13 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../services" as Services
 import "Components"
+import "UI" as UI
 
 PanelWindow {
     id: root
+
+    readonly property Message message: Services.Dialog.message
+    readonly property bool activeMonitor: Hyprland.focusedMonitor === Hyprland.monitorFor(root.screen)
     
     visible: Services.Dialog.visible
     focusable: true
@@ -24,14 +30,30 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell-dialog"
 
-    Rectangle {
+    function submit() {
+        if (message && message.responseRequired)
+            message.submit()
+    }
+
+    function cancel() {
+        if (message && message.responseRequired)
+            Services.Dialog.cancel()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.visible && root.activeMonitor
+        onActivated: root.cancel()
+    }
+
+    ClippingRectangle {
         id: body
         
         anchors.centerIn: parent
         implicitWidth: Math.max(content.implicitWidth + 20, 460)
         implicitHeight: content.implicitHeight + 20
 
-        visible: (Hyprland.focusedMonitor === Hyprland.monitorFor(root.screen))
+        visible: root.activeMonitor
 
         Behavior on implicitWidth {
             NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
@@ -44,92 +66,149 @@ PanelWindow {
 
         ColumnLayout {
             id: content
-            anchors.fill: parent
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.margins: 10
             spacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+
+                spacing: 12
 
                 IconImage {
-                    implicitSize: 32
-                    source: Qt.resolvedUrl(Services.Dialog.message?.icon ?? "")
-                    visible: Services.Dialog.message?.icon !== ""
+                    Layout.preferredWidth: 48
+                    Layout.preferredHeight: 48
+                    Layout.alignment: Qt.AlignTop
+
+                    source: root.message?.icon ?? ""
+                    visible: source.toString() !== ""
                 }
 
-                Text {
-                    text: Services.Dialog.message?.title ?? ""
-                    color: "white"
-                    font.pixelSize: 20
-                    font.bold: true
-                }
-            }
-
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                color: "#fff"
-                font.pixelSize: 14
-                text: Services.Dialog.message?.message ?? ""
-            }
-
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                color: Services.Dialog.message?.supplementaryIsError ? "#f38ba8" : '#828282'
-                text: Services.Dialog.message?.supplementaryMessage ?? ""
-                font.pixelSize: 14
-                visible: text.length > 0
-            }
-
-            Repeater {
-                model: Services.Dialog.message?.inputs
-
-                InputBox {
-                    id: input
-                    required property Input modelData
-
+                ColumnLayout {
                     Layout.fillWidth: true
-                    visible: Services.Dialog.message?.responseRequired
-                    inputPrompt: modelData.prompt ?? ""
-                    echoMode: modelData.isPassword ?? false
-                        ? TextInput.Password
-                        : TextInput.Normal
 
-                    text: modelData.value ?? ""
-                    inputFocus: modelData.focus ?? false
-                    onInputFocusChanged: {
-                        modelData.focus = inputFocus
-                    }
-                    onTextChanged: {
-                        modelData.value = text
+                    spacing: 4
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: root.message?.title ?? ""
+                        color: "#f3a6a6"
+
+                        font.pixelSize: 18
+                        font.bold: true
+
+                        wrapMode: Text.NoWrap
                     }
 
-                    onReturnPressed: () => {
-                        Services.Dialog.message?.submit(text)
-                        text = ""
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: root.message?.message ?? ""
+                        color: "#ffffff"
+
+                        font.pixelSize: 14
+
+                        wrapMode: Text.NoWrap
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+
+                spacing: 8
+                visible: inputRepeater.count > 0 && (root.message?.responseRequired ?? false)
+
+                Repeater {
+                    id: inputRepeater
+
+                    model: root.message?.inputs ?? []
+
+                    UI.Input {
+                        required property var modelData
+
+                        Layout.fillWidth: true
+
+                        input: modelData
+
+                        enabled: root.message?.responseRequired ?? false
+
+                        active: root.visible && root.activeMonitor
+
+                        onSubmitted: root.submit()
                     }
                 }
             }
 
             RowLayout {
-                Layout.alignment: Qt.AlignRight
+                Layout.margins: 20
+                Layout.alignment: Qt.AlignHCenter
+
                 spacing: 10
 
-                ButtonBox {
-                    text: Services.Dialog.message?.cancelText ?? ""
-                    onClicked: () => {
-                        Services.Dialog.cancel()
-                    }
+                visible: root.message?.processing ?? false
+
+                UI.ProcessingIndicator {
+                    size: 32
+                    thickness: 2.5
+                    duration: 800
+                    arcLength: 240
+
+                    color: '#ffffff'
+                    trackColor: "#484848"
+
+                    running: parent.visible
                 }
 
-                ButtonBox {
-                    text: Services.Dialog.message?.acceptText ?? ""
-                    visible: Services.Dialog.message?.responseRequired ?? false
-                    onClicked: () => {
-                        Services.Dialog.message.submit("")
-                    }
+                Text {
+                    text: "Processing..."
+                    color: "#afafaf"
+                    font.pixelSize: 16
+                }
+            }
+
+            Text {
+                Layout.margins: 20
+                Layout.alignment: Qt.AlignHCenter
+
+                text: root.message?.supplementaryMessage ?? ""
+
+                visible: text.length > 0
+
+                color: root.message?.supplementaryIsError
+                    ? "#f3a6a6"
+                    : "#a6f3b5"
+
+                font.pixelSize: 16
+
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                spacing: 8
+
+                visible: root.message?.responseRequired ?? false
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                UI.Button {
+                    text: root.message?.cancelText ?? "Cancel"
+
+                    onClicked: root.cancel()
+                }
+
+                UI.Button {
+                    text: root.message?.acceptText ?? "Accept"
+
+                    onClicked: root.submit()
                 }
             }
         }

@@ -4,12 +4,12 @@ Rectangle {
     id: root
     
     property string text: "Button"
-    property var onClicked: () => {}
+    signal clicked()
 
     implicitWidth: t.implicitWidth + 14
     implicitHeight: t.implicitHeight + 14
     radius: 8
-    color: mouse.containsMouse && root.enabled ? '#707f7f7f' : "transparent"
+    color: mouse.containsMouse && root.enabled ? '#707f7f7f' : "#1e1e1e"
 
     Behavior on color {
         ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
@@ -32,6 +32,6 @@ Rectangle {
         acceptedButtons: Qt.LeftButton
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.onClicked()
+        onClicked: root.clicked()
     }
 }
