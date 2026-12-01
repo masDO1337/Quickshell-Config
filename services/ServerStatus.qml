@@ -46,12 +46,14 @@ Singleton {
             Input {
                 name: "ip"
                 prompt: "IP: "
+                required: true
                 isPassword: false
             },
             Input {
                 name: "port"
                 prompt: "Port: "
                 defaultValue: "25565"
+                required: true
                 isPassword: false
             }
         ]

@@ -31,11 +31,19 @@ Singleton {
         }
     }
 
-    function requestPsk(n: WifiNetwork) {
+    function requestPsk(n: WifiNetwork): bool {
+        if (!n || Dialog.visible)
+            return false
 
+        message.clear()
         network = n
-        message.cancel()
-        Dialog.request(message)
+
+        if (!Dialog.request(message)) {
+            network = null
+            return false
+        }
+
+        return true
     }
 
     Connections {
@@ -46,12 +54,14 @@ Singleton {
                 Dialog.error(root.message, `Incorrect PSK to ${root.network.name}`)
                 root.network.forget()   
             }
+            Dialog.error(root.message, `Failed to connect to ${root.network.name}: ${ConnectionFailReason.toString(reason)}`)
         }
 
         function onConnectedChanged() {
-            if (root.network.connected)
-                Dialog.accept(root.message, `Connected to ${root.network.name}`)
-                root.network = null
+            if (!root.network?.connected) return
+
+            Dialog.accept(root.message, `Connected to ${root.network.name}`)
+            root.network = null
         }
     }
 }

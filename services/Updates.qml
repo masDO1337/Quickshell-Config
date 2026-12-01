@@ -11,9 +11,6 @@ Singleton {
     property ListModel packages: ListModel {}
     property bool showPackages: packages.count > 0
 
-    property list<string> updates: []
-    property bool showUpdates: updates.length > 0
-
     property bool checking: pacmanUpdates.running || aurUpdates.running
 
     property int packagesPacman: 0
@@ -69,8 +66,6 @@ Singleton {
 
     function checkAllUpdates() {
         packages.clear()
-        updates = []
-
         pacmanUpdates.running = true
         aurUpdates.running = true
     }
@@ -123,32 +118,7 @@ Singleton {
         sortPackagesByName()
     }
 
-    function runUpdate(all: bool) {
-        if (!all) {
-            // Run update for selected packages and pause until press any key
-            update.command = ["kitty", "--hold", "-e", "paru", "-Sy", ...updates]
-            update.running = true
-        } else {
-            update.command = ["kitty", "--hold", "-e", "paru", "-Syu"]
-            update.running = true
-        }
-    }
-
-    function clearUpdate() {
-        updates = []
-    }
-
-    function isInUpdates(name: string): bool {
-        return updates.indexOf(name) !== -1
-    }
-
-    function toUpdate(name: string) {
-        if (!name && name !== "") return
-        if (isInUpdates(name)) {
-            updates.pop(updates.indexOf(name))
-            return
-        }
-        
-        updates.push(name)
+    function runUpdate() {
+        update.running = true
     }
 }

@@ -202,11 +202,15 @@ PanelWindow {
                 UI.Button {
                     text: root.message?.cancelText ?? "Cancel"
 
+                    visible: root.message?.canCancel ?? true
+
                     onClicked: root.cancel()
                 }
 
                 UI.Button {
                     text: root.message?.acceptText ?? "Accept"
+
+                    enabled: root.message?.canSubmit ?? true
 
                     onClicked: root.submit()
                 }

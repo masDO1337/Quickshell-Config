@@ -106,6 +106,7 @@ Tooltip {
             }
 
             ColumnLayout {
+                visible: list.count > 0 || root.device.scannerEnabled
 
                 Text {
                     Layout.fillWidth: true

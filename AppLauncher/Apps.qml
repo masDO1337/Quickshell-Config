@@ -67,8 +67,8 @@ ListView {
                 Layout.alignment: Qt.AlignVCenter
 
                 IconImage {
-                    anchors.fill: parent
-                    implicitSize: 28
+                    anchors.centerIn: parent
+                    implicitSize: 32
                     source: Quickshell.iconPath(delegateRoot.modelData.icon ?? "", true)
                     visible: Quickshell.iconPath(delegateRoot.modelData.icon ?? "", true) !== ""
                 }

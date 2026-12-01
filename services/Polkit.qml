@@ -24,9 +24,6 @@ Singleton {
         acceptText: "Authenticate"
         cancelText: "Cancel"
 
-        supplementaryIsError: root.flow?.supplementaryIsError ?? false
-        supplementaryMessage: root.flow?.supplementaryMessage ?? ""
-
         inputs: [
             Input {
                 name: "response"
@@ -92,12 +89,22 @@ Singleton {
             }
         }
 
+        function onSupplementaryMessageChanged() {
+        root.message.supplementaryMessage =
+            root.flow?.supplementaryMessage ?? ""
+        }
+
+        function onSupplementaryIsErrorChanged() {
+            root.message.supplementaryIsError =
+                root.flow?.supplementaryIsError ?? false
+        }
+
         function onAuthenticationFailed() {
             root.message.inputs[0].value = ""
             Dialog.error(root.message, root.flow?.supplementaryMessage ?? "Authentication failed, try again")
         }
 
-        function onIsCompletedChanged() {
+        function onAuthenticationSucceeded() {
             root.finishAuthentication(true)
         }
 

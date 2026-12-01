@@ -15,6 +15,37 @@ Singleton {
     property var callback: () => {}
 
     Process {
+        id: screenshot
+        running: false
+
+        function execute(screen: ShellScreen, path: string) {
+            var command = ["grim", "-g", `${screen.x},${screen.y} ${screen.width}x${screen.height}`, path]
+            screenshot.exec(command)
+        }
+
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.log("Process failed:", exitCode)
+            }
+
+            root.running = true
+        }
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (this.text === "") return
+                console.log(this.text)
+            }
+        }
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (this.text === "") return
+                console.log(this.text)
+            }
+        }
+    }
+
+    Process {
         id: screenshotProcess
         running: false
 
@@ -48,12 +79,11 @@ Singleton {
 
     function start(screen: ShellScreen) {
         if (running) return
-        running = true
 
         const path = Quickshell.cachePath(`screenshot-${Date.now()}.png`)
         tempPath = path
         
-        Quickshell.execDetached(["grim", "-g", `${screen.x},${screen.y} ${screen.width}x${screen.height}`, path])
+        screenshot.execute(screen, path)
     }
 
     function cancel() {

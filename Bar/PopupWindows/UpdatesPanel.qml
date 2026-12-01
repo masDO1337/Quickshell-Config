@@ -25,13 +25,12 @@ Tooltip {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.margins: 20
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: 12
 
                 visible: Services.Updates.showPackages
 
-                GridLayout {
-                    columns: 2
-                    columnSpacing: 8
+                RowLayout {
+                    spacing: 2
                     
                     Text {
                         Layout.alignment: Qt.AlignRight
@@ -45,6 +44,10 @@ Tooltip {
                         color: update.mouse.containsMouse ? "#fff" : "#828282"
                         font.pixelSize: 14
                     }
+                }
+
+                RowLayout {
+                    spacing: 2
 
                     Text {
                         Layout.alignment: Qt.AlignRight
@@ -61,21 +64,6 @@ Tooltip {
                 }
 
                 Item { Layout.fillWidth: true }
-
-                UI.Button {
-                    visible: Services.Updates.showUpdates
-                    text: "Clear"
-                    onClicked: () => Services.Updates.clearUpdate()
-                }
-
-                UI.Button {
-                    visible: Services.Updates.showUpdates
-                    text: "Update"
-                    onClicked: () => {
-                        Services.Updates.runUpdate(false)
-                        root.toggle()
-                    }
-                }
 
                 UI.Button {
                     id: update
@@ -133,15 +121,6 @@ Tooltip {
                         anchors.fill: parent
                         spacing: 0
 
-                        Rectangle {
-                            Layout.preferredWidth: 8
-                            Layout.preferredHeight: 8
-                            Layout.leftMargin: 8
-                            Layout.rightMargin: 8
-                            radius: 4
-                            color: Services.Updates.isInUpdates(node.name) ? "#fff" : resultsList.currentIndex === node.index ? "#7f7f7f" : "#1e1e1e"
-                        }
-
                         Text {
                             Layout.fillWidth: true
                             Layout.leftMargin: 8
@@ -155,6 +134,7 @@ Tooltip {
                         RowLayout {
                             Layout.preferredWidth: 160
                             spacing: 4
+                            
                             Text {
                                 Layout.alignment: Qt.AlignRight
                                 text: node.modelData.old
@@ -183,8 +163,6 @@ Tooltip {
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: () => Services.Updates.toUpdate(node.name)
                         onEntered: resultsList.currentIndex = node.index
                     }
 
