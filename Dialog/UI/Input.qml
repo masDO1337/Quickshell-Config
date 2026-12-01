@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
+import "../Components"
 
 ColumnLayout {
     id: root
 
-    required property var input
+    required property Input input
 
     property bool active: false
 
@@ -72,7 +73,7 @@ ColumnLayout {
 
             border.width: 1
             border.color: field.activeFocus
-                ? "#f3a6a6"
+                ? "#afafaf"
                 : "#555555"
 
             Behavior on border.color {

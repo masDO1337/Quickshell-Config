@@ -31,13 +31,11 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-dialog"
 
     function submit() {
-        if (message && message.responseRequired)
-            message.submit()
+    if (message?.canSubmit) message.submit()
     }
 
     function cancel() {
-        if (message && message.responseRequired)
-            Services.Dialog.cancel()
+        if (message?.canCancel) Services.Dialog.cancel()
     }
 
     Shortcut {
@@ -99,8 +97,6 @@ PanelWindow {
 
                         font.pixelSize: 18
                         font.bold: true
-
-                        wrapMode: Text.NoWrap
                     }
 
                     Text {
@@ -110,10 +106,22 @@ PanelWindow {
                         color: "#ffffff"
 
                         font.pixelSize: 14
-
-                        wrapMode: Text.NoWrap
                     }
                 }
+            }
+
+            Text {
+                Layout.margins: 20
+                Layout.alignment: Qt.AlignHCenter
+
+                text: root.message?.responseMessage ?? ""
+
+                visible: text.length > 0
+
+                color: root.message?.state === Message.Error ? "#f3a6a6" : "#a6f3b5"
+
+                font.pixelSize: 16
+                font.bold: true
             }
 
             ColumnLayout {
@@ -143,6 +151,18 @@ PanelWindow {
                 }
             }
 
+            Text {
+                Layout.fillWidth: true
+
+                text: root.message?.supplementaryMessage ?? ""
+
+                visible: text.length > 0
+
+                color: root.message?.supplementaryIsError ? "#f3a6a6" : "#a6f3b5"
+
+                font.pixelSize: 14
+            }
+
             RowLayout {
                 Layout.margins: 20
                 Layout.alignment: Qt.AlignHCenter
@@ -170,30 +190,9 @@ PanelWindow {
                 }
             }
 
-            Text {
-                Layout.margins: 20
-                Layout.alignment: Qt.AlignHCenter
-
-                text: root.message?.supplementaryMessage ?? ""
-
-                visible: text.length > 0
-
-                color: root.message?.supplementaryIsError
-                    ? "#f3a6a6"
-                    : "#a6f3b5"
-
-                font.pixelSize: 16
-
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
-            }
-
             RowLayout {
                 Layout.fillWidth: true
-
                 spacing: 8
-
-                visible: root.message?.responseRequired ?? false
 
                 Item {
                     Layout.fillWidth: true
@@ -202,7 +201,7 @@ PanelWindow {
                 UI.Button {
                     text: root.message?.cancelText ?? "Cancel"
 
-                    visible: root.message?.canCancel ?? true
+                    visible: root.message?.canCancel ?? false
 
                     onClicked: root.cancel()
                 }
@@ -210,7 +209,8 @@ PanelWindow {
                 UI.Button {
                     text: root.message?.acceptText ?? "Accept"
 
-                    enabled: root.message?.canSubmit ?? true
+                    visible: root.message?.responseRequired ?? false
+                    enabled: root.message?.canSubmit ?? false
 
                     onClicked: root.submit()
                 }

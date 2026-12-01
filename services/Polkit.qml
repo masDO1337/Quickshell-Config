@@ -60,6 +60,18 @@ Singleton {
             flow.cancelAuthenticationRequest()
             return
         }
+
+        syncSupplementary()
+    }
+
+    function syncSupplementary() {
+        if (!flow || Dialog.message !== message)
+            return
+
+        message.setSupplementaryMessage(
+            flow.supplementaryMessage ?? "",
+            flow.supplementaryIsError ?? false
+        )
     }
 
     function finishAuthentication(successful: bool) {
@@ -90,18 +102,16 @@ Singleton {
         }
 
         function onSupplementaryMessageChanged() {
-        root.message.supplementaryMessage =
-            root.flow?.supplementaryMessage ?? ""
+            root.syncSupplementary()
         }
 
         function onSupplementaryIsErrorChanged() {
-            root.message.supplementaryIsError =
-                root.flow?.supplementaryIsError ?? false
+            root.syncSupplementary()
         }
 
         function onAuthenticationFailed() {
             root.message.inputs[0].value = ""
-            Dialog.error(root.message, root.flow?.supplementaryMessage ?? "Authentication failed, try again")
+            Dialog.error(root.message, "Authentication failed, try again")
         }
 
         function onAuthenticationSucceeded() {

@@ -49,7 +49,7 @@ Singleton {
             return
 
         m.state = Message.Success
-        m.setSupplementaryMessage(text, false)
+        m.responseMessage = text
 
         timer.restart()
     }
@@ -64,7 +64,7 @@ Singleton {
         timer.stop()
 
         m.state = Message.Error
-        m.setSupplementaryMessage(text, true)
+        m.responseMessage = text
     }
 
     property Timer timer: Timer {

@@ -33,6 +33,7 @@ QtObject {
 
     // Response handling
     property int state: Message.Idle
+    property string responseMessage: ""
     property var responseCallback: null
     property bool cancellableWhileProcessing: false
 
@@ -47,6 +48,7 @@ QtObject {
     function clear() {
         supplementaryIsError = false
         supplementaryMessage = ""
+        responseMessage = ""
         state = Message.Idle
 
         for (const input of inputs) input.reset()
@@ -55,6 +57,7 @@ QtObject {
     function open() {
         supplementaryIsError = false
         supplementaryMessage = ""
+        responseMessage = ""
         state = Message.Waiting
     }
 
@@ -73,6 +76,7 @@ QtObject {
 
         supplementaryMessage = ""
         supplementaryIsError = false
+        responseMessage = ""
         state = Message.Processing
 
         if (typeof responseCallback === "function") {
