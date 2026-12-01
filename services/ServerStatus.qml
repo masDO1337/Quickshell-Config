@@ -35,7 +35,7 @@ Singleton {
     }
 
     property list<var> servers: file.adapter.servers
-    property int serverIndex: -1
+    property string activeServerId: ""
     property bool checkOne: false
 
     property Message message: Message {
@@ -115,16 +115,29 @@ Singleton {
         root.file.adapter.servers.splice(index, 1)
     }
 
+    function serverId(server): string {
+        return `${server.host}:${Number(server.port)}`
+    }
+
+    function findServerIndex(id: string): int {
+        for (let i = 0; i < servers.length; i++) {
+            if (serverId(servers[i]) === id)
+                return i
+        }
+
+        return -1
+    }
+
     function check(index = 0, one = false) {
-        if (servers.length === 0) return
+        if (index < 0 || index >= servers.length) return
         if (pcChecker.running || mcStatusProc.running) return
 
-        serverIndex = index
+        activeServerId = serverId(servers[index])
         checkOne = one
 
-        //console.log(`Run server check for index ${serverIndex}`)
-        servers[serverIndex].checking = true
-        mcStatusProc.execute(servers[serverIndex].host, servers[serverIndex].port)
+        //console.log(`Run server check for index ${activeServerId}`)
+        servers[index].checking = true
+        mcStatusProc.execute(servers[index].host, servers[index].port)
     }
 
     Process {
@@ -154,29 +167,49 @@ Singleton {
         }
 
         onExited: (exitCode, exitStatus) => {
+            const index = root.findServerIndex(root.activeServerId)
+
+            if (index === -1) return
+            
             if (exitCode !== 0) {
                 console.log("Process failed:", exitCode)
+                root.servers[index].checking = false
+                root.servers[index].mc = {
+                    online: false,
+                    error: "Process failed: " + exitCode
+                }
                 return
             }
-            const mc = JSON.parse(buffer)
-            root.servers[root.serverIndex].mc = mc
 
-            //console.log(`server index ${root.serverIndex} is ${mc.online ? "Online" : "Offline"}`)
+            let mc
+
+            try {
+                mc = JSON.parse(buffer)
+            } catch (error) {
+                mc = {
+                    online: false,
+                    error: String(error)
+                }
+            }
+
+            root.servers[index].mc = mc
+
+            //console.log(`server index ${root.activeServerId} is ${mc.online ? "Online" : "Offline"}`)
 
             if (mc.online) {
-                root.servers[root.serverIndex].lastChecked = new Date()
-                root.servers[root.serverIndex].latency = Math.round(Number(mc.latency_ms)) ?? -1
-                root.servers[root.serverIndex].serverOn = mc.online ?? false
-                root.servers[root.serverIndex].checking = false
+                root.servers[index].lastChecked = new Date()
+                root.servers[index].latency = Math.round(Number(mc.latency_ms)) ?? -1
+                root.servers[index].serverOn = mc.online ?? false
+                root.servers[index].checking = false
 
-                if (root.serverIndex + 1 < root.servers.length && !root.checkOne) {
-                    root.check(root.serverIndex + 1)
+                if (index + 1 < root.servers.length && !root.checkOne) {
+                    root.check(index + 1)
                 }
 
                 if (root.checkOne) root.checkOne = false
 
             } else {
-                pcChecker.execute(root.servers[root.serverIndex].host)
+                pcChecker.execute(root.servers[index].host)
             }
         }
     }
@@ -193,13 +226,16 @@ Singleton {
             pcChecker.exec(command)
         }
 
+        property string buffer: ""
+
         stdout: SplitParser {
             onRead: line => {
-                const ms = Number(line.trim())
-
-                root.servers[root.serverIndex].serverOn = !isNaN(ms)
-                root.servers[root.serverIndex].latency = root.servers[root.serverIndex].serverOn ? Math.round(ms) : -1
+                pcChecker.buffer += line
             }
+        }
+
+        onStarted: {
+            buffer = ""
         }
 
         onExited: (exitCode, exitStatus) => {
@@ -207,13 +243,22 @@ Singleton {
                 console.log("Process failed:", exitCode)
             }
 
-            //console.log(`server index ${root.serverIndex} is ${root.servers[root.serverIndex].serverOn ? "Live" : "Dead"}`)
+            const index = root.findServerIndex(root.activeServerId)
 
-            root.servers[root.serverIndex].lastChecked = new Date()
-            root.servers[root.serverIndex].checking = false
+            if (index === -1) return
 
-            if (root.serverIndex + 1 < root.servers.length && !root.checkOne) {
-                root.check(root.serverIndex + 1)
+            //console.log(`server index ${root.serverIndex} is ${root.servers[index].serverOn ? "Live" : "Dead"}`)
+
+            const ms = parseFloat(buffer)
+
+            root.servers[index].serverOn = buffer.length > 0
+            root.servers[index].latency = root.servers[index].serverOn ? Math.round(ms) : -1
+
+            root.servers[index].lastChecked = new Date()
+            root.servers[index].checking = false
+
+            if (index + 1 < root.servers.length && !root.checkOne) {
+                root.check(index + 1)
             }
 
             if (root.checkOne) root.checkOne = false
