@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Common
 
 Rectangle {
     id: root
@@ -12,10 +13,10 @@ Rectangle {
     implicitWidth: 60
     implicitHeight: 32
     radius: 16
-    color: m.containsMouse ? '#7f7f7f' : "#1e1e1e"
+    color: m.containsMouse ? Theme.muted : Theme.surface
 
     Behavior on color {
-        ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
+        ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
     }
 
     Rectangle {
@@ -23,12 +24,13 @@ Rectangle {
         anchors.margins: 8
         implicitWidth: 16
         implicitHeight: 16
+        radius: 16
+        color: root.checked ? Theme.foreground : m.containsMouse ? Theme.surface : Theme.muted
+
         x: root.checked ? root.width - width - 8 : 8
         Behavior on x {
-            NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
         }
-        radius: 14
-        color: root.checked ? "#FFF" : m.containsMouse ? "#1e1e1e" : "#808080"
     }
 
     MouseArea {

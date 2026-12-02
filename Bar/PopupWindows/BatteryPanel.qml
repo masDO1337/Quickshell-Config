@@ -3,6 +3,7 @@ import Quickshell.Widgets
 import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
+import qs.Common
 import "../PopupWindows"
 
 Tooltip {
@@ -41,7 +42,7 @@ Tooltip {
                 Layout.topMargin: 20
                 Layout.bottomMargin: 20
 
-                color: '#7f7f7f'
+                color: Theme.muted
                 radius: 32
 
                 visible: Quickshell.iconPath(battery.info.iconName, true) !== ""
@@ -60,7 +61,7 @@ Tooltip {
                 Text {
                     Layout.fillWidth: true
                     text: `Level: ${battery.percentage}%`
-                    color: "#ffffff"
+                    color: Theme.foreground
                     font.pixelSize: 16
                     font.bold: true
                 }
@@ -68,14 +69,14 @@ Tooltip {
                 Text {
                     Layout.fillWidth: true
                     text: `Capacity: ${battery.info.energyCapacity.toFixed(2)} W/h`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: `Energy: ${battery.info.energy.toFixed(2)} W/h`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                 }
 
@@ -86,34 +87,34 @@ Tooltip {
 
                 Text {
                     text: `Status: ${UPowerDeviceState.toString(battery.info.state)}`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                 }
 
                 Text {
                     text: `Health: ${battery.info.healthPercentage * 100}%`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                     visible: battery.info.healthSupported
                 }
 
                 Text {
                     text: `Time full: ${battery.getToFull()}`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                     visible: battery.info.state === UPowerDeviceState.Charging
                 }
 
                 Text {
                     text: `Time Empty: ${battery.getToEmpty()}`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                     visible: battery.info.state === UPowerDeviceState.Discharging
                 }
 
                 Text {
                     text: `Change Rate: ${battery.info.changeRate.toFixed(2)}W`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                     visible: battery.info.state === UPowerDeviceState.Discharging || battery.info.state === UPowerDeviceState.Charging
                 }

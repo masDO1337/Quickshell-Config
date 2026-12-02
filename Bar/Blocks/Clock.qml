@@ -16,7 +16,7 @@ Item {
         precision: SystemClock.Seconds
     }
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 

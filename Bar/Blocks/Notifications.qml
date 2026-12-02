@@ -12,7 +12,7 @@ Item {
 
     signal toggle()
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 

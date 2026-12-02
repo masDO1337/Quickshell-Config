@@ -6,8 +6,9 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import QtMultimedia
-import "UI" as UI
 import qs.services as Services
+import qs.Common
+import qs.Common.UI as UI
 
 PanelWindow {
     id: root
@@ -93,8 +94,8 @@ PanelWindow {
 
         radius: 8
         border.width: 1
-        border.color: '#afafaf'
-        color: "#272727"
+        border.color: Theme.border
+        color: Theme.background
 
         ColumnLayout {
             id: content
@@ -109,7 +110,7 @@ PanelWindow {
 
                 Text {
                     text: wallpaperList.count + " wallpaper" + (wallpaperList.count !== 1 ? "s" : "")
-                    color: '#828282'
+                    color: Theme.muted
                     font.pixelSize: 11
                 }
 
@@ -117,39 +118,19 @@ PanelWindow {
                     Layout.fillWidth: true
                 }
 
-                UI.Button {
-                    text: "Image"
-                    active: wallpaperList.mode === 0
-                    onClicked: () => {
-                        wallpaperList.mode = 0
-                        wallpaperList.currentIndex = 0
-                    }
-                }
+                Repeater {
+                    model: ["Image", "Video", "GIF", "Shader"]
 
-                UI.Button {
-                    text: "Video"
-                    active: wallpaperList.mode === 1
-                    onClicked: () => {
-                        wallpaperList.mode = 1
-                        wallpaperList.currentIndex = 0
-                    }
-                }
+                    UI.Button {
+                        required property int index
+                        required property string modelData
 
-                UI.Button {
-                    text: "GIF"
-                    active: wallpaperList.mode === 2
-                    onClicked: () => {
-                        wallpaperList.mode = 2
-                        wallpaperList.currentIndex = 0
-                    }
-                }
-
-                UI.Button {
-                    text: "Shader"
-                    active: wallpaperList.mode === 3
-                    onClicked: () => {
-                        wallpaperList.mode = 3
-                        wallpaperList.currentIndex = 0
+                        text: modelData
+                        textColor: wallpaperList.mode === index ? Theme.foreground : mouse.containsMouse ? Theme.foreground : Theme.muted
+                        onClicked: () => {
+                            wallpaperList.mode = index
+                            wallpaperList.currentIndex = 0
+                        }
                     }
                 }
 
@@ -227,10 +208,10 @@ PanelWindow {
     
                 highlight: Rectangle {
                     radius: 8
-                    color: '#1e1e1e'
+                    color: Theme.surface
                     visible: wallpaperList.currentIndex >= 0
                     border.width: 1
-                    border.color: '#afafaf'
+                    border.color: Theme.border
                 }
 
                 delegate: Rectangle {

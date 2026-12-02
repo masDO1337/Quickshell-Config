@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import qs.Common
 
 LazyLoader {
     id: root
@@ -76,17 +77,17 @@ LazyLoader {
             implicitHeight: content.implicitHeight
 
             Behavior on implicitWidth {
-                NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
             }
 
             Behavior on implicitHeight {
-                NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
             }
             
             radius: 8
             border.width: 1
-            border.color: '#afafaf'
-            color: "#272727"
+            border.color: Theme.border
+            color: Theme.background
 
             Loader {
                 id: content

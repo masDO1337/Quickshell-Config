@@ -16,7 +16,7 @@ Item {
 
     visible: !(Networking.connectivity == NetworkConnectivity.None || Networking.connectivity == NetworkConnectivity.Unknown)
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 

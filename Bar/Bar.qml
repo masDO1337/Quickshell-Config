@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick.Layouts
 import QtQuick
+import qs.Common
 import "Blocks" as Blocks
 
 PanelWindow {
@@ -17,9 +18,9 @@ PanelWindow {
     }
 
     implicitHeight: 30
-    color: "#272727"
+    color: Theme.background
 
-    margins.top: -implicitWidth
+    margins.top: -implicitHeight
 
     SequentialAnimation {
         running: true
@@ -28,7 +29,7 @@ PanelWindow {
             target: bar
             property: "margins.top"
             to: 0
-            duration: 480
+            duration: Theme.animationNormal
         }
     }
 

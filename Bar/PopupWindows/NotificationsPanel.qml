@@ -5,8 +5,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.Notifications
-import "../../services" as Services
-import "UI" as UI
+import qs.services as Services
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     Item {
@@ -32,13 +33,13 @@ Tooltip {
                         text: "Notifications"
                         font.pixelSize: 16
                         font.bold: true
-                        color: "#fff"
+                        color: Theme.foreground
                     }
 
                     Text {
                         Layout.fillWidth: true
                         text: `History ${Services.Notifications.historyLength}`
-                        color: "#828282"
+                        color: Theme.muted
                         font.pixelSize: 14
                     }
                 }
@@ -52,7 +53,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
             }
 
             ListView {
@@ -71,7 +72,7 @@ Tooltip {
                 currentIndex: -1
 
                 highlight: Rectangle {
-                    color: '#1e1e1e'
+                    color: Theme.surface
                     visible: resultsList.currentIndex >= 0
                 }
 
@@ -132,7 +133,7 @@ Tooltip {
                                 Text {
                                     Layout.fillWidth: true
                                     text: node.modelData.summary ?? ""
-                                    color: node.hover ? "#fff" : "#828282"
+                                    color: node.hover ? Theme.foreground : Theme.muted
                                     font.pixelSize: 16
                                     font.bold: node.hover
                                     elide: Text.ElideRight
@@ -141,7 +142,7 @@ Tooltip {
                                 Text {
                                     Layout.fillWidth: true
                                     text: node.modelData.body ?? ""
-                                    color: "#828282"
+                                    color: Theme.muted
                                     font.pixelSize: 16
                                     elide: node.hover ? Text.ElideNone : Text.ElideRight
                                     wrapMode: node.hover ? Text.Wrap : Text.NoWrap
@@ -159,7 +160,7 @@ Tooltip {
                         Text {
                             Layout.alignment: Qt.AlignRight
                             text: `${Qt.formatDateTime(node.date, "yyyy-MM-dd  HH:mm")}` ?? ""
-                            color: "#828282"
+                            color: Theme.muted
                             font.pixelSize: 14
                             elide: Text.ElideRight
                         }
@@ -169,7 +170,7 @@ Tooltip {
                 Text {
                     anchors.centerIn: parent
                     text: "No notifications found"
-                    color: '#828282'
+                    color: Theme.muted
                     font.pixelSize: 16
                     visible: resultsList.count === 0
                 }

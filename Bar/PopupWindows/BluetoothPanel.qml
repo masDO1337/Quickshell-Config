@@ -5,7 +5,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Bluetooth
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     id: root
@@ -53,7 +54,7 @@ Tooltip {
                     Text {
                         Layout.fillWidth: true
                         text: "Bluetooth"
-                        color: "white"
+                        color: Theme.foreground
                         font.pixelSize: 16
                         font.bold: true
                     }
@@ -61,7 +62,7 @@ Tooltip {
                     Text {
                         Layout.fillWidth: true
                         text: root.status
-                        color: "#808080"
+                        color: Theme.muted
                         font.pixelSize: 12
                     }
                 }
@@ -76,7 +77,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
                 visible: root.enabled
             }
 
@@ -88,7 +89,7 @@ Tooltip {
                 Text {
                     Layout.fillWidth: true
                     text: "Devices"
-                    color: "white"
+                    color: Theme.foreground
                     font.pixelSize: 14
                     font.bold: true
                 }
@@ -115,7 +116,7 @@ Tooltip {
 
                 highlight: Rectangle {
                     radius: 8
-                    color: '#1e1e1e'
+                    color: Theme.surface
                     visible: list.currentIndex >= 0
                 }
 
@@ -166,17 +167,17 @@ Tooltip {
                                     Layout.fillWidth: true
                                     text: node.modelData?.name || node.modelData?.deviceName || node.modelData?.address || "Unknown"
                                     color: node.modelData?.connected ?? false
-                                        ? "#a6f3b0"
+                                        ? Theme.accent
                                         : list.currentIndex === node.index 
-                                        ? "white"
-                                        : "#808080"
+                                        ? Theme.foreground
+                                        : Theme.muted
                                     font.pixelSize: 13
                                     elide: Text.ElideRight
                                 }
 
                                 Text {
                                     text: BluetoothDeviceState.toString(node.modelData?.state ?? BluetoothDeviceState.Disconnected)
-                                    color: "#808080"
+                                    color: Theme.muted
                                     font.pixelSize: 11
                                     elide: Text.ElideRight
                                 }
@@ -205,7 +206,7 @@ Tooltip {
 
                                     Text {
                                         text: Math.round(node.modelData?.battery * 100) + "%"
-                                        color: "#bfbfbf"
+                                        color: Theme.muted
                                         font.pixelSize: 12
                                     }
                                 }
@@ -258,7 +259,7 @@ Tooltip {
                 horizontalAlignment: Text.AlignHCenter
                 visible: root.enabled && list.count === 0
                 text: "No devices found"
-                color: "#888"
+                color: Theme.muted
                 font.pixelSize: 12
             }
         }

@@ -10,7 +10,7 @@ Item {
     Layout.fillHeight: true
     implicitWidth: box.implicitWidth
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 

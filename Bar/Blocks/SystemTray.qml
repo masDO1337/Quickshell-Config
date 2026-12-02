@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
+import qs.Common
 import "../PopupWindows"
 
 Repeater {
@@ -24,7 +25,7 @@ Repeater {
             implicitWidth: 22
             implicitHeight: 22
             radius: 4
-            color: m.containsMouse ? '#7f7f7f' : "transparent"
+            color: m.containsMouse ? Theme.muted : "transparent"
 
             Behavior on color {
                 ColorAnimation { duration: 350; easing.type: Easing.OutCubic }

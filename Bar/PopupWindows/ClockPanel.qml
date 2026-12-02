@@ -3,7 +3,8 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     id: root
@@ -70,7 +71,7 @@ Tooltip {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: Qt.formatDate(calendarPanel.shownDate, "MMMM yyyy")
-                    color: "#ffffff"
+                    color: Theme.foreground
                     font.pixelSize: 16
                     font.bold: true
                 }
@@ -84,7 +85,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
             }
 
             GridLayout {
@@ -105,7 +106,7 @@ Tooltip {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: modelData
-                        color: "#a0a0a0"
+                        color: Theme.muted
                         font.pixelSize: 11
                         font.bold: true
                     }
@@ -150,20 +151,14 @@ Tooltip {
                         property bool today: inCurrentMonth && calendarPanel.isToday(dayNumber)
 
                         radius: 8
-                        color: today ? "#f3a6a6" : dayMouse.containsMouse ? "#3a3a3a" : "transparent"
+                        color: today ? "#f3a6a6" : "transparent"
 
                         Text {
                             anchors.centerIn: parent
                             text: dayCell.dayNumber
-                            color: dayCell.today ? "#272727" : dayCell.inCurrentMonth ? "#ffffff" : "#666666"
+                            color: dayCell.today ? Theme.surface : dayCell.inCurrentMonth ? Theme.foreground : Theme.muted
                             font.pixelSize: 13
                             font.bold: dayCell.today
-                        }
-
-                        MouseArea {
-                            id: dayMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
                         }
                     }
                 }

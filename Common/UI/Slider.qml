@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import qs.Common
 
 Slider {
     id: s
@@ -13,12 +14,12 @@ Slider {
         width: s.availableWidth
         height: 4
         radius: 2
-        color: '#1e1e1e'
+        color: Theme.surface
 
         Rectangle {
             width: s.visualPosition * parent.width
             height: parent.height
-            color: '#7f7f7f'
+            color: Theme.muted
             radius: 2
         }
     }
@@ -29,7 +30,7 @@ Slider {
         width: 6
         height: 6
         radius: 4
-        color: "#ffffff"
+        color: Theme.foreground
         visible: s.pressed || s.hovered
     }
 }

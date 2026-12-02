@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.Mpris
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     ColumnLayout {
@@ -58,7 +58,7 @@ Tooltip {
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
-                        color: "white"
+                        color: Theme.foreground
                         font.bold: true
                         font.pixelSize: 16
                         text: `${node.modelData.trackTitle || "Unknown Title"}`
@@ -67,7 +67,7 @@ Tooltip {
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
-                        color: "white"
+                        color: Theme.foreground
                         font.pixelSize: 13
                         text: `${node.modelData.trackArtist || "Unknown Artist"}`
                     }
@@ -102,7 +102,7 @@ Tooltip {
 
                         Text {
                             elide: Text.ElideRight
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 13
                             text: node.formatTime(node.modelData.position ?? 0)
                         }
@@ -137,7 +137,7 @@ Tooltip {
 
                         Text {
                             elide: Text.ElideRight
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 13
                             text: node.formatTime(node.modelData.length ?? 0)
                         }

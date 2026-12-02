@@ -5,7 +5,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.services as Services
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 ListView {
     
@@ -22,14 +23,14 @@ ListView {
 
     highlight: Rectangle {
         radius: 8
-        color: '#1e1e1e'
+        color: Theme.surface
         visible: resultsList.currentIndex >= 0
 
         Rectangle {
             width: 3
             height: 24
             radius: 2
-            color: "#808080"
+            color: Theme.muted
             anchors.left: parent.left
             anchors.leftMargin: 2
             anchors.verticalCenter: parent.verticalCenter
@@ -62,8 +63,8 @@ ListView {
 
             // App icon
             Item {
-                width: 28
-                height: 28
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
                 Layout.alignment: Qt.AlignVCenter
 
                 IconImage {
@@ -77,7 +78,7 @@ ListView {
                 Text {
                     anchors.centerIn: parent
                     text: "App"
-                    color: "#fff"
+                    color: Theme.foreground
                     font.pixelSize: 20
                     visible: Quickshell.iconPath(delegateRoot.modelData.icon ?? "", true) === ""
                 }
@@ -90,7 +91,7 @@ ListView {
 
                 Text {
                     text: delegateRoot.modelData.name ?? ""
-                    color: resultsList.currentIndex === delegateRoot.index ? "#fff" : "#828282"
+                    color: resultsList.currentIndex === delegateRoot.index ? Theme.foreground : Theme.muted
                     font.pixelSize: 13
                     font.bold: resultsList.currentIndex === delegateRoot.index
                     elide: Text.ElideRight
@@ -99,7 +100,7 @@ ListView {
 
                 Text {
                     text: delegateRoot.modelData.comment ?? delegateRoot.modelData.genericName ?? ""
-                    color: "#828282"
+                    color: Theme.muted
                     font.pixelSize: 11
                     elide: Text.ElideRight
                     Layout.fillWidth: true
@@ -109,11 +110,11 @@ ListView {
 
             UI.Button {
                 id: resetButton
-                showText: !resetButton.mouse.containsMouse
-                showIcon: resetButton.mouse.containsMouse
                 Layout.alignment: Qt.AlignVCenter
-                source: Qt.resolvedUrl(Quickshell.shellPath("Icons/x.svg"))
-                text: `${Services.AppLauncher.count(delegateRoot.modelData)}`
+                source: resetButton.mouse.containsMouse ? Qt.resolvedUrl(Quickshell.shellPath("Icons/x.svg")) : ""
+                iconSize: 14
+                text: !resetButton.mouse.containsMouse ? `${Services.AppLauncher.count(delegateRoot.modelData)}` : ""
+                textSize: 14
                 visible: Services.AppLauncher.count(delegateRoot.modelData) > 0
                 onClicked: () => {Services.AppLauncher.reset(delegateRoot.modelData)}
             }
@@ -123,8 +124,8 @@ ListView {
 
     Text {
         anchors.centerIn: parent
-        text: "  No applications found"
-        color: '#828282'
+        text: "No applications found"
+        color: Theme.muted
         font.pixelSize: 16
         visible: resultsList.count === 0
     }

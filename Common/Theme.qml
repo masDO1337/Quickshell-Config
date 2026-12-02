@@ -5,7 +5,7 @@ import Quickshell
 
 Singleton {
     readonly property color background: "#272727"
-    readonly property color surface: "#202020"
+    readonly property color surface: "#1e1e1e"
     readonly property color border: "#afafaf"
 
     readonly property color foreground: "#ffffff"

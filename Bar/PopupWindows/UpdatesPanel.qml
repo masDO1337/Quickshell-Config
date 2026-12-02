@@ -2,8 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import "../../services" as Services
-import "UI" as UI
+import qs.services as Services
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     id: root
@@ -35,13 +36,13 @@ Tooltip {
                     Text {
                         Layout.alignment: Qt.AlignRight
                         text: "Pacman"
-                        color:"#828282"
+                        color: Theme.muted
                         font.pixelSize: 14
                     }
 
                     Text {
                         text: Services.Updates.packagesPacman
-                        color: update.mouse.containsMouse ? "#fff" : "#828282"
+                        color: update.mouse.containsMouse ? Theme.foreground : Theme.muted
                         font.pixelSize: 14
                     }
                 }
@@ -52,13 +53,13 @@ Tooltip {
                     Text {
                         Layout.alignment: Qt.AlignRight
                         text: "AUR"
-                        color: "#828282"
+                        color: Theme.muted
                         font.pixelSize: 14
                     }
 
                     Text {
                         text: Services.Updates.packagesAUR
-                        color: update.mouse.containsMouse ? "#fff" : "#828282"
+                        color: update.mouse.containsMouse ? Theme.foreground : Theme.muted
                         font.pixelSize: 14
                     }
                 }
@@ -78,7 +79,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
                 visible: Services.Updates.showPackages
             }
 
@@ -101,7 +102,7 @@ Tooltip {
 
                 highlight: Rectangle {
                     radius: 8
-                    color: '#1e1e1e'
+                    color: Theme.surface
                     visible: resultsList.currentIndex >= 0
                 }
 
@@ -125,7 +126,7 @@ Tooltip {
                             Layout.fillWidth: true
                             Layout.leftMargin: 8
                             text: `${node.from !== "pacman" ? node.from.toUpperCase() + "  " : ""}${node.name}`
-                            color: resultsList.currentIndex === node.index ? "white" : "#7f7f7f"
+                            color: resultsList.currentIndex === node.index ? Theme.foreground : Theme.muted
                             font.pixelSize: 12
                             font.bold: resultsList.currentIndex === node.index
                             elide: Text.ElideRight
@@ -138,7 +139,7 @@ Tooltip {
                             Text {
                                 Layout.alignment: Qt.AlignRight
                                 text: node.modelData.old
-                                color: resultsList.currentIndex === node.index ? "#f3a6a6" : "#7f7f7f"
+                                color: resultsList.currentIndex === node.index ? Theme.error : Theme.muted
                                 font.pixelSize: 12
                                 elide: Text.ElideLeft
                             }
@@ -146,14 +147,14 @@ Tooltip {
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: "-->"
-                                color: resultsList.currentIndex === node.index ? "#fff" : "#7f7f7f"
+                                color: resultsList.currentIndex === node.index ? Theme.foreground : Theme.muted
                                 font.pixelSize: 12
                             }
 
                             Text {
                                 Layout.alignment: Qt.AlignLeft
                                 text: node.modelData.new
-                                color: resultsList.currentIndex === node.index ? '#bcf3a6' : "#7f7f7f"
+                                color: resultsList.currentIndex === node.index ? Theme.success : Theme.muted
                                 font.pixelSize: 12
                                 elide: Text.ElideLeft
                             }
@@ -173,7 +174,7 @@ Tooltip {
                 Layout.margins: 20
                 Layout.alignment: Qt.AlignHCenter
                 text: "No package found"
-                color: '#828282'
+                color: Theme.muted
                 font.pixelSize: 16
                 visible: resultsList.count === 0
             }

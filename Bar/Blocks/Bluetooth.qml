@@ -11,7 +11,7 @@ Item {
     Layout.preferredWidth: box.implicitWidth
     visible: (Bluetooth.defaultAdapter !== null && Bluetooth.defaultAdapter.state !== BluetoothAdapterState.Blocked)
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 

@@ -4,7 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     id: root
@@ -41,7 +42,7 @@ Tooltip {
                     Text {
                         Layout.fillWidth: true
                         text: root.data.title || root.data.tooltipTitle
-                        color: "#fff"
+                        color: Theme.foreground
                         font.pixelSize: 14
                         font.bold: true
                     }
@@ -49,7 +50,7 @@ Tooltip {
                     Text {
                         Layout.fillWidth: true
                         text: root.data.tooltipDescription || root.data.id
-                        color: "#afafaf"
+                        color: Theme.muted
                         font.pixelSize: 12
                     }
                 }
@@ -68,7 +69,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
             }
 
             Repeater {
@@ -84,7 +85,7 @@ Tooltip {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: modelData.isSeparator ? 1 : row.implicitHeight + 16
-                    color: modelData.isSeparator ? '#afafaf' : m.containsMouse ? '#707f7f7f' : "transparent"
+                    color: modelData.isSeparator ? Theme.border : m.containsMouse ? Theme.hover : "transparent"
 
                     Behavior on color {
                         ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
@@ -106,7 +107,7 @@ Tooltip {
                         Text {
                             Layout.fillWidth: true
                             text: item.modelData.text
-                            color: "#fff"
+                            color: Theme.foreground
                             font.pixelSize: 12
                             font.bold: true
                         }

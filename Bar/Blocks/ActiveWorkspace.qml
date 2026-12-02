@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
+import qs.Common
 
 Text {
     Layout.preferredWidth: implicitWidth
@@ -11,5 +12,5 @@ Text {
     elide: Text.ElideRight
     font.pixelSize: 13
     font.bold: true
-    color: Hyprland.focusedMonitor == Hyprland.monitorFor(screen) ? "#e5f29c" : "#828282"
+    color: Hyprland.focusedMonitor == Hyprland.monitorFor(screen) ? "#e5f29c" : Theme.muted
 }

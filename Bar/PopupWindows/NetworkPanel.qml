@@ -6,7 +6,8 @@ import QtQuick.VectorImage
 import Quickshell
 import Quickshell.Networking
 import qs.services as Services
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     Item {
@@ -40,7 +41,7 @@ Tooltip {
                         
                         Text {
                             text: "WiFi:"
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 16
                             font.bold: true
                         }
@@ -48,7 +49,7 @@ Tooltip {
                         Text {
                             Layout.fillWidth: true
                             text: root.device.name
-                            color: "#808080"
+                            color: Theme.muted
                             font.pixelSize: 16
                         }
                     }
@@ -58,7 +59,7 @@ Tooltip {
 
                         Text {
                             text: "Mode:"
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 12
                             font.bold: true
                         }
@@ -66,7 +67,7 @@ Tooltip {
                         Text {
                             Layout.fillWidth: true
                             text: WifiDeviceMode.toString(root.device.mode)
-                            color: "#808080"
+                            color: Theme.muted
                             font.pixelSize: 12
                             elide: Text.ElideRight
                         }
@@ -77,7 +78,7 @@ Tooltip {
 
                         Text {
                             text: "Status:"
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 12
                             font.bold: true
                         }
@@ -85,7 +86,7 @@ Tooltip {
                         Text {
                             Layout.fillWidth: true
                             text: ConnectionState.toString(root.device.state)
-                            color: "#808080"
+                            color: Theme.muted
                             font.pixelSize: 12
                             elide: Text.ElideRight
                         }
@@ -102,7 +103,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
             }
 
             ColumnLayout {
@@ -112,7 +113,7 @@ Tooltip {
                     Layout.fillWidth: true
                     Layout.margins: 20
                     text: "Networks"
-                    color: "white"
+                    color: Theme.foreground
                     font.pixelSize: 14
                     font.bold: true
                 }
@@ -129,14 +130,14 @@ Tooltip {
 
                     highlight: Rectangle {
                         radius: 8
-                        color: '#1e1e1e'
+                        color: Theme.surface
                         visible: list.currentIndex >= 0
 
                         Rectangle {
                             width: 3
                             height: 24
                             radius: 2
-                            color: "#808080"
+                            color: Theme.muted
                             anchors.left: parent.left
                             anchors.leftMargin: 2
                             anchors.verticalCenter: parent.verticalCenter
@@ -195,8 +196,8 @@ Tooltip {
                                     Layout.fillWidth: true
                                     text: node.modelData.name
                                     color: node.modelData.connected
-                                        ? "#a6f3b0"
-                                        : "white"
+                                        ? Theme.accent
+                                        : Theme.foreground
                                     font.pixelSize: 14
                                     elide: Text.ElideRight
                                 }
@@ -204,7 +205,7 @@ Tooltip {
                                 Text {
                                     Layout.fillWidth: true
                                     text: WifiSecurityType.toString(node.modelData.security)
-                                    color: "#808080"
+                                    color: Theme.muted
                                     font.pixelSize: 12
                                     elide: Text.ElideRight
                                 }
@@ -212,7 +213,7 @@ Tooltip {
 
                             Text {
                                 text: ConnectionState.toString(node.modelData.state)
-                                color: "#808080"
+                                color: Theme.muted
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                             }
@@ -230,7 +231,7 @@ Tooltip {
                         anchors.centerIn: parent
                         visible: list.count === 0
                         text: "No networks found"
-                        color: "#808080"
+                        color: Theme.muted
                         font.pixelSize: 12
                     }
                 }

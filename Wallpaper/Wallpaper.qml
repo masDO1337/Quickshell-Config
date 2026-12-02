@@ -3,11 +3,12 @@ import Quickshell.Wayland
 import QtQuick
 import QtMultimedia
 import qs.services as Services
+import qs.Common
 
 PanelWindow {
     id: root
 
-    color: "#101018"
+    color: Theme.background
     focusable: false
     exclusionMode: ExclusionMode.Ignore
 

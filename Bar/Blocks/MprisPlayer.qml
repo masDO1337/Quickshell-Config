@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../PopupWindows"
 import qs.services as Services
+import qs.Common
 import qs.Common.UI as UI
 
 Item {
@@ -11,7 +12,7 @@ Item {
     implicitWidth: box.implicitWidth
     visible: Services.MprisPlayer.isPlayer
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 
@@ -42,7 +43,7 @@ Item {
                 anchors.centerIn: parent
                 text: `${Services.MprisPlayer.activePlayer.trackTitle || "Unknown Title"} - ${Services.MprisPlayer.activePlayer.trackArtist || "Unknown Artist"}`
                 elide: Text.ElideRight
-                color: "white"
+                color: Theme.foreground
                 font.pixelSize: 12
             }
         }

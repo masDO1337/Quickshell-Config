@@ -5,7 +5,8 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Services.Pipewire
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     id: root
@@ -47,7 +48,7 @@ Tooltip {
                         radius: 0
                         text: modelData
                         textBold: false
-                        textColor: root.selected === index ? "#ffffff" : "#808080"
+                        textColor: root.selected === index ? Theme.foreground : Theme.muted
                         onClicked: () => { root.selected = index }
                     }
                 }
@@ -56,7 +57,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
             }
 
             Repeater {
@@ -95,7 +96,7 @@ Tooltip {
                             Text {
                                 Layout.fillWidth: true
                                 text: `${node.modelData.description !== "" ? node.modelData.description : node.modelData.name}`
-                                color: '#ffffff'
+                                color: Theme.foreground
                                 font.pixelSize: 14
                                 font.bold: true
                             }
@@ -152,7 +153,7 @@ Tooltip {
 
                             Text { 
                                 text: `${Math.round(node.modelData.audio?.volume * 100)}%`
-                                color: '#ffffff'
+                                color: Theme.foreground
                                 font.pixelSize: 14
                                 font.bold: true
                             }

@@ -7,8 +7,9 @@ import Quickshell.Widgets
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services as Services
-import "Components"
-import "UI" as UI
+import qs.Dialog.Components
+import qs.Common
+import qs.Common.UI as UI
 
 PanelWindow {
     id: root
@@ -54,13 +55,13 @@ PanelWindow {
         visible: root.activeMonitor
 
         Behavior on implicitWidth {
-            NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic }
         }
 
         radius: 8
         border.width: 1
-        border.color: '#afafaf'
-        color: "#272727"
+        border.color: Theme.border
+        color: Theme.background
 
         ColumnLayout {
             id: content
@@ -93,7 +94,7 @@ PanelWindow {
                         Layout.fillWidth: true
 
                         text: root.message?.title ?? ""
-                        color: "#f3a6a6"
+                        color: Theme.foreground
 
                         font.pixelSize: 18
                         font.bold: true
@@ -103,7 +104,7 @@ PanelWindow {
                         Layout.fillWidth: true
 
                         text: root.message?.message ?? ""
-                        color: "#ffffff"
+                        color: Theme.muted
 
                         font.pixelSize: 14
                     }
@@ -118,7 +119,7 @@ PanelWindow {
 
                 visible: text.length > 0
 
-                color: root.message?.state === Message.Error ? "#f3a6a6" : "#a6f3b5"
+                color: root.message?.state === Message.Error ? Theme.error : Theme.success
 
                 font.pixelSize: 16
                 font.bold: true
@@ -136,16 +137,18 @@ PanelWindow {
                     model: root.message?.inputs ?? []
 
                     UI.Input {
-                        required property var modelData
+                        required property Input modelData
 
                         Layout.fillWidth: true
 
-                        input: modelData
+                        text: modelData.value ?? ""
+                        prompt: modelData.prompt ?? ""
 
-                        enabled: root.message?.responseRequired ?? false
+                        onTextChanged: {
+                            if (modelData) modelData.value = text
+                        }
 
-                        active: root.visible && root.activeMonitor
-
+                        inputFocus: modelData.focus
                         onSubmitted: root.submit()
                     }
                 }
@@ -158,7 +161,7 @@ PanelWindow {
 
                 visible: text.length > 0
 
-                color: root.message?.supplementaryIsError ? "#f3a6a6" : "#a6f3b5"
+                color: root.message?.supplementaryIsError ? Theme.error : Theme.success
 
                 font.pixelSize: 14
             }
@@ -177,15 +180,15 @@ PanelWindow {
                     duration: 800
                     arcLength: 240
 
-                    color: '#ffffff'
-                    trackColor: "#484848"
+                    color: Theme.foreground
+                    trackColor: Theme.background
 
                     running: parent.visible
                 }
 
                 Text {
                     text: "Processing..."
-                    color: "#afafaf"
+                    color: Theme.foreground
                     font.pixelSize: 16
                 }
             }

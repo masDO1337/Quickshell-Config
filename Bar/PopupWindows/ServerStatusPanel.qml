@@ -4,8 +4,9 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
-import "../../services" as Services
-import "UI" as UI
+import qs.services as Services
+import qs.Common
+import qs.Common.UI as UI
 
 Tooltip {
     id: root
@@ -39,7 +40,7 @@ Tooltip {
 
                         Text {
                             text: "IP:"
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 16
                             font.bold: true
                         }
@@ -47,7 +48,7 @@ Tooltip {
                         Text {
                             Layout.fillWidth: true
                             text: `${root.modelData.host ?? ""}:${root.modelData.port ?? ""}`
-                            color: "#808080"
+                            color: Theme.muted
                             font.pixelSize: 16
                             font.bold: true
                         }
@@ -59,7 +60,7 @@ Tooltip {
 
                         Text {
                             text: "Status:"
-                            color: "white"
+                            color: Theme.foreground
                             font.pixelSize: 12
                             font.bold: true
                         }
@@ -67,7 +68,7 @@ Tooltip {
                         Text {
                             Layout.fillWidth: true
                             text: root.modelData.checking ? "Checking..." : root.modelData.serverOn ? "Online" : "Offline"
-                            color: root.modelData.serverOn ? "#ffffff" : "#808080"
+                            color: root.modelData.serverOn ? Theme.foreground : Theme.muted
                             font.pixelSize: 12
                         }
                     }
@@ -89,7 +90,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
                 visible: root.modelData.mc.online || (root.modelData.mc?.error ?? false)
             }
 
@@ -101,7 +102,7 @@ Tooltip {
 
                 Text {
                     text: `${root.modelData.mc?.error ?? ""}`
-                    color: 'white'
+                    color: Theme.foreground
                     font.pixelSize: 12
                     visible: text.length > 0
                 }
@@ -133,7 +134,7 @@ Tooltip {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             text: `${root.modelData.mc.motd ?? "MInecraft server"}`
-                            color: 'white'
+                            color: Theme.foreground
                             font.pixelSize: 14
                             font.bold: true
                             visible: text.length > 0
@@ -149,13 +150,13 @@ Tooltip {
 
                                 Text {
                                     text: `${root.modelData.mc.version?.type ?? ""}`
-                                    color: 'white'
+                                    color: Theme.foreground
                                     font.pixelSize: 12
                                 }
 
                                 Text {
                                     text: `${root.modelData.mc.version?.name ?? ""}`
-                                    color: 'white'
+                                    color: Theme.foreground
                                     font.pixelSize: 12
                                 }
                             }
@@ -166,14 +167,14 @@ Tooltip {
 
                                 Text {
                                     text: `Mods: `
-                                    color: '#808080'
+                                    color: Theme.muted
                                     font.pixelSize: 12
                                     font.bold: true
                                 }
 
                                 Text {
                                     text: `${root.modelData.mc.mods ?? ""}`
-                                    color: 'white'
+                                    color: Theme.foreground
                                     font.pixelSize: 12
                                 }
                             }
@@ -184,14 +185,14 @@ Tooltip {
 
                                 Text {
                                     text: `Ch: `
-                                    color: '#808080'
+                                    color: Theme.muted
                                     font.pixelSize: 12
                                     font.bold: true
                                 }
 
                                 Text {
                                     text: `${root.modelData.mc.channels ?? ""}`
-                                    color: 'white'
+                                    color: Theme.foreground
                                     font.pixelSize: 12
                                 }
                             }
@@ -205,7 +206,7 @@ Tooltip {
 
                     Text {
                         text: `Players: `
-                        color: '#808080'
+                        color: Theme.muted
                         font.pixelSize: 12
                         font.bold: true
                     }
@@ -225,7 +226,7 @@ Tooltip {
                                 anchors.centerIn: parent
                                 id: playerName
                                 text: `${playerRect.modelData.name ?? ""}`
-                                color: 'white'
+                                color: Theme.foreground
                                 font.pixelSize: 12
                             }
                         }
@@ -236,7 +237,7 @@ Tooltip {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
-                color: '#afafaf'
+                color: Theme.border
             }
 
             ColumnLayout {
@@ -246,14 +247,14 @@ Tooltip {
 
                 Text {
                     text: `Last checked: ${root.modelData?.lastChecked ? Qt.formatDateTime(root.modelData?.lastChecked, "hh : mm") : ""}`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                     visible: root.modelData?.lastChecked !== null
                 }
 
                 Text {
                     text: `Lateney: ${root.modelData.latency} ms`
-                    color: "#808080"
+                    color: Theme.muted
                     font.pixelSize: 12
                     visible: root.modelData.latency >= 0
                 }

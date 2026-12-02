@@ -25,7 +25,7 @@ Item {
         }
     }
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
 

@@ -14,7 +14,7 @@ Item {
     property int percentage: UPower.displayDevice.percentage * 100
     property bool charging: UPower.displayDevice.state === UPowerDeviceState.Charging
 
-    UI.Button {
+    UI.BarButton {
         id: box
         anchors.centerIn: parent
  

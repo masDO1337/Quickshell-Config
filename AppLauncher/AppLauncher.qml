@@ -4,6 +4,8 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services as Services
+import qs.Common
+import qs.Common.UI as UI
 
 PanelWindow {
     id: root
@@ -57,8 +59,8 @@ PanelWindow {
 
         radius: 8
         border.width: 1
-        border.color: '#afafaf'
-        color: "#272727"
+        border.color: Theme.border
+        color: Theme.background
 
         ColumnLayout {
             id: content
@@ -66,8 +68,10 @@ PanelWindow {
             anchors.margins: 16
             spacing: 12
 
-            SearchBar {
+            UI.Input {
                 id: input
+                prompt: "APP"
+                d: "Type to search..."
                 onTextChanged: {
                     Services.AppLauncher.input = text
                     output.currentIndex = 0
@@ -93,8 +97,8 @@ PanelWindow {
 
             Text {
                 text: output.count + " application" + (output.count !== 1 ? "s" : "")
-                color: '#828282'
-                font.pixelSize: 11
+                color: Theme.muted
+                font.pixelSize: 12
             }
 
             Apps {

@@ -1,27 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.VectorImage
+import qs.Common
 
 Rectangle {
     id: root
 
-    property url source: ""
+    property string source: ""
+    property int iconSize: 16
     
     property string text: ""
-    property string textColor: "white"
+    property color textColor: Theme.foreground
+    property int textSize: 16 
+    property bool textBold: false
 
     property alias mouse: m
     property var acceptedButtons: Qt.LeftButton
-    property var onClicked: (event) => {}
-    property var onWheel: (event) => {}
+    signal clicked(MouseEvent event)
 
-    implicitWidth: row.implicitWidth + 8
-    implicitHeight: 22
-    radius: 4
-    color: m.containsMouse ? '#7f7f7f' : "transparent"
+    implicitWidth: row.implicitWidth + 14
+    implicitHeight: row.implicitHeight + 14
+
+    radius: 6
+    color: m.containsMouse ? Theme.muted : Theme.surface
 
     Behavior on color {
-        ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
+        ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
     }
 
     RowLayout {
@@ -30,17 +34,18 @@ Rectangle {
         spacing: 4
 
         VectorImage {
-            Layout.preferredWidth: 14
-            Layout.preferredHeight: 14
+            Layout.preferredWidth: root.iconSize
+            Layout.preferredHeight: root.iconSize
             preferredRendererType: VectorImage.CurveRenderer
             source: root.source
+            visible: root.source.length > 0
         }
 
         Text {
             text: root.text
             color: root.textColor
-            font.pixelSize: 13
-            font.bold: true
+            font.pixelSize: root.textSize
+            font.bold: root.textBold
             visible: root.text.length > 0
         }
     }
@@ -49,9 +54,8 @@ Rectangle {
         id: m
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
         acceptedButtons: root.acceptedButtons
-        onClicked: event => root.onClicked(event)
-        onWheel: event => root.onWheel(event)
+        cursorShape: Qt.PointingHandCursor
+        onClicked: (event) => root.clicked(event)
     }
 }

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
+import qs.Common
 
 ClippingRectangle {
     id: root
@@ -21,7 +22,7 @@ ClippingRectangle {
     radius: 8
     border.width: 1
     border.color: urgencyColor
-    color: "#272727"
+    color: Theme.background
 
     property alias hovered: hover.hovered
 
@@ -78,7 +79,7 @@ ClippingRectangle {
                     anchors.right: parent.right
                     implicitSize: 24
                     source: {
-                        var src = Quickshell.iconPath(root.modelData.appIcon ?? "", true)
+                        const src = Quickshell.iconPath(root.modelData.appIcon ?? "", true)
                         return src !== "" ? src : root.modelData.appIcon
                     }
                     visible: (root.modelData.image ?? "") !== ""
@@ -92,7 +93,7 @@ ClippingRectangle {
                 Text {
                     Layout.fillWidth: true
                     text: root.modelData.summary ?? ""
-                    color: "#fff"
+                    color: Theme.foreground
                     font.pixelSize: 16
                     font.bold: true
                     elide: Text.ElideRight
@@ -101,7 +102,7 @@ ClippingRectangle {
                 Text {
                     Layout.fillWidth: true
                     text: root.modelData.body ?? ""
-                    color: "#828282"
+                    color: Theme.muted
                     font.pixelSize: 14
                     elide: root.hovered ? Text.ElideNone : Text.ElideRight
                     wrapMode: root.hovered ? Text.Wrap : Text.NoWrap
@@ -114,10 +115,10 @@ ClippingRectangle {
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
                 radius: 16
-                color: closeHover.containsMouse ? '#7f7f7f' : '#1e1e1e'
+                color: closeHover.containsMouse ? Theme.muted : Theme.surface
 
                 Behavior on color {
-                    ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
                 }
                 
                 VectorImage {
@@ -193,17 +194,17 @@ ClippingRectangle {
                         Layout.preferredHeight: 26
                         Layout.fillWidth: true
                         radius: 6
-                        color: actionHover.containsMouse ? '#7f7f7f' : '#1e1e1e'
+                        color: actionHover.containsMouse ? Theme.muted : Theme.surface
 
                         Behavior on color {
-                            ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
+                            ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
                         }
 
                         Text {
                             id: actionText
                             anchors.centerIn: parent
                             text: actionBtn.modelData.text || ""
-                            color: "#fff"
+                            color: Theme.foreground
                             font.pixelSize: 16
                         }
 
