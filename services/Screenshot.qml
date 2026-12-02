@@ -55,7 +55,7 @@ Singleton {
     }
 
     function cancel() {
-        if (!running && root.state === Screenshot.Cancelled) return
+        if (!running && state === Screenshot.Cancelled) return
         state = Screenshot.Cancelled
     }
 
@@ -160,7 +160,7 @@ Singleton {
                 command.push("-i", path)
             }
             command.push(text)
-            screenshot.exec(command)
+            notifyProcess.exec(command)
         }
 
         onExited: (exitCode, exitStatus) => {
