@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import QtQuick.VectorImage
 import Quickshell
 import Quickshell.Networking
-import "../../services" as Services
+import qs.services as Services
 import "UI" as UI
 
 Tooltip {

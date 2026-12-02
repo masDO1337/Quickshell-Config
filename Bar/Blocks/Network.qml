@@ -6,7 +6,7 @@ import QtQuick.VectorImage
 import Quickshell
 import Quickshell.Networking
 import "../PopupWindows"
-import "UI" as UI
+import qs.Common.UI as UI
 
 Item {
     id: root

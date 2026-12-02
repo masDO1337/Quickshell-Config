@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import "../Screenshot" as S
+import qs.Screenshot as S
 
 Singleton {
     id: root

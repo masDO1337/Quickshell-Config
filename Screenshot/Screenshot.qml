@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import "../services" as Services
+import qs.services as Services
 
 PanelWindow {
     id: root

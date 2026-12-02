@@ -7,7 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtMultimedia
 import "UI" as UI
-import "../services" as Services
+import qs.services as Services
 
 PanelWindow {
     id: root

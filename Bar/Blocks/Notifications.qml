@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import "../../services" as Services
+import qs.services as Services
 import "../PopupWindows"
-import "UI" as UI
+import qs.Common.UI as UI
 
 Item {
     id: root

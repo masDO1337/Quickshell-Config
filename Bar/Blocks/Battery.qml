@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 import "../PopupWindows"
-import "UI" as UI
+import qs.Common.UI as UI
 
 Item {
     id: root

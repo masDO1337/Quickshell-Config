@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import "../services" as Services
+import qs.services as Services
 import "Components"
 import "UI" as UI
 

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import "UI" as UI
+import qs.Common.UI as UI
 
 Item {
     id: root

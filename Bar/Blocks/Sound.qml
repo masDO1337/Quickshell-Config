@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Io
 import "../PopupWindows"
-import "UI" as UI
+import qs.Common.UI as UI
 
 Item {
     id: root

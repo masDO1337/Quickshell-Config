@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Polkit
-import "../Dialog/Components"
+import qs.Dialog.Components
 
 Singleton {
     id: root

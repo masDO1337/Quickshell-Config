@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import "../Dialog/Components"
+import qs.Dialog.Components
 
 Singleton {
     id: root

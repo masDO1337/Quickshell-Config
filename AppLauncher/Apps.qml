@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import "../services" as Services
+import qs.services as Services
 import "UI" as UI
 
 ListView {
