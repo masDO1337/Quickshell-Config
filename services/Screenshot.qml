@@ -4,15 +4,60 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "../Screenshot" as S
 
 Singleton {
     id: root
 
-    property bool running: false
-    property string tempPath: ""
-    property string outputPath: ""
+    enum State {
+        Idle,
+        Capturing,
+        Selecting,
+        Cropping,
+        Completed,
+        Failed,
+        Cancelled
+    }
 
-    property var callback: () => {}
+    property int state: Screenshot.Idle
+
+    onStateChanged: {
+        if (state === Screenshot.Completed || state === Screenshot.Failed || state === Screenshot.Cancelled) {
+
+            Quickshell.execDetached(["rm", tempPath])
+            scrreenshot = null
+
+            state = Screenshot.Idle
+        }
+    }
+
+    readonly property bool running: state !== Screenshot.Idle
+    readonly property bool ready: state === Screenshot.Selecting
+
+    property string tempPath: Quickshell.cachePath(`temp-screenshot.png`)
+    property string outputPath: ""
+    property real captureScale: 1.0
+
+    property S.Screenshot scrreenshot: null
+
+    function start(s: S.Screenshot): bool {
+        if (running || !s) return false
+
+        scrreenshot = s
+
+        captureScale = Hyprland.monitorFor(s.screen)?.scale ?? 1.0
+
+        state = Screenshot.Capturing
+
+        screenshot.execute(s.screen, tempPath)
+
+        return true
+    }
+
+    function cancel() {
+        if (!running && root.state === Screenshot.Cancelled) return
+        state = Screenshot.Cancelled
+    }
 
     Process {
         id: screenshot
@@ -24,11 +69,17 @@ Singleton {
         }
 
         onExited: (exitCode, exitStatus) => {
+            if (root.state !== Screenshot.Capturing) return
+
             if (exitCode !== 0) {
-                console.log("Process failed:", exitCode)
+                root.state = Screenshot.Failed
+                notifyProcess.execute("Screenshot failed to capture")
+                return
             }
 
-            root.running = true
+            root.state = Screenshot.Selecting
+
+            root.scrreenshot.open()
         }
 
         stdout: StdioCollector {
@@ -45,15 +96,43 @@ Singleton {
         }
     }
 
+    function processScreenshot(target: vector4d) {
+        if (!ready) return
+
+        root.scrreenshot.close()
+
+        const scaledTarget = target.times(captureScale)
+
+        const picturesDir = Quickshell.env("HOME") + "/Pictures/Screenshots"
+        const timestamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss")
+        outputPath = `${picturesDir}/Screenshot-${timestamp}_${Math.floor(Math.random() * 1000000)}.png`
+
+        state = Screenshot.Cropping
+
+        screenshotProcess.command = ["sh", "-c",
+            `magick "${tempPath}" -crop ${scaledTarget.z}x${scaledTarget.w}+${scaledTarget.x}+${scaledTarget.y} "${outputPath}"`
+        ]
+
+        screenshotProcess.running = true
+    }
+
     Process {
         id: screenshotProcess
         running: false
 
-        onExited: () => {
+        onExited: (exitCode, exitStatus) => {
+            if (root.state !== Screenshot.Cropping) return
+            if (exitCode !== 0) {
+                root.state = Screenshot.Failed
+                notifyProcess.execute("Screenshot failed to crop")
+                return
+            }
+            
             console.log(root.outputPath)
             Quickshell.execDetached(["sh", "-c", `wl-copy < "${root.outputPath}"`])
-            notifyProcess.running = true
-            root.callback()
+            notifyProcess.execute("Screenshot saved to clipboard", root.outputPath)
+
+            root.state = Screenshot.Completed
         }
 
         stdout: StdioCollector {
@@ -74,42 +153,20 @@ Singleton {
     Process {
         id: notifyProcess
         running: false
-        command: ["notify-send", "-a", "quickshell", "-c", "screenshot", "-u", "low", "-i", root.outputPath, "Screenshot Saved."]
-    }
-
-    function start(screen: ShellScreen) {
-        if (running) return
-
-        const path = Quickshell.cachePath(`screenshot-${Date.now()}.png`)
-        tempPath = path
         
-        screenshot.execute(screen, path)
-    }
+        function execute(text: string, path = "") {
+            var command = ["notify-send", "-a", "quickshell", "-c", "screenshot", "-u", "low"]
+            if (path !== "") {
+                command.push("-i", path)
+            }
+            command.push(text)
+            screenshot.exec(command)
+        }
 
-    function cancel() {
-        if (!running) return
-        running = false
-
-        Quickshell.execDetached(["rm", tempPath])
-    }
-
-    function processScreenshot(target: vector4d, callback) {
-        if (!running) return
-
-        root.callback = callback
-
-        const scale = Hyprland.focusedMonitor.scale
-        const scaledTarget = target.times(scale)
-
-        const picturesDir = Quickshell.env("HOME") + "/Pictures/Screenshots"
-
-        const timestamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss")
-        outputPath = `${picturesDir}/Screenshot-${timestamp}_${Math.floor(Math.random() * 1000000)}.png`
-
-        screenshotProcess.command = ["sh", "-c",
-            `magick "${tempPath}" -crop ${scaledTarget.z}x${scaledTarget.w}+${scaledTarget.x}+${scaledTarget.y} "${outputPath}"`
-        ]
-
-        screenshotProcess.running = true
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.log("Process failed:", exitCode)
+            }
+        }
     }
 }

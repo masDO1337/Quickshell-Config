@@ -32,25 +32,34 @@ PanelWindow {
     property bool windowMode: false
 
     function toggle() {
-        if (Services.Screenshot.running) return
-        if (!visible) {
-            Services.Screenshot.start(screen)
-            Hyprland.refreshToplevels()
-            screencopy.captureFrame()
-            target = Qt.vector4d(0, 0, 0, 0)
-            workspace = monitor?.activeWorkspace
-            windows = workspace?.toplevels.values
+        if (!Services.Screenshot.running) {
+            Services.Screenshot.start(root)
+        } else {
+            Services.Screenshot.cancel()
         }
+    }
 
-        visible = !visible
-        grab.active = visible
+    function open() {
+        if (!Services.Screenshot.ready) return
+        visible = true
+        grab.active = true
+        Hyprland.refreshToplevels()
+        screencopy.captureFrame()
+        target = Qt.vector4d(0, 0, 0, 0)
+        workspace = monitor?.activeWorkspace
+        windows = workspace?.toplevels.values
+        
+    }
+
+    function close() {
+        visible = false
+        grab.active = false
     }
 
     HyprlandFocusGrab {
         id: grab
         windows: [ root ]
         onCleared: {
-            root.visible = false
             Services.Screenshot.cancel()
         }
     }
@@ -58,7 +67,6 @@ PanelWindow {
     Shortcut {
         sequence: "ESCAPE"
         onActivated: {
-            root.visible = false
             Services.Screenshot.cancel()
         }
     }
@@ -138,10 +146,7 @@ PanelWindow {
                     }
                 })
             } else {
-                Services.Screenshot.processScreenshot(root.target, () => {
-                    root.visible = false
-                    Services.Screenshot.cancel()
-                })
+                Services.Screenshot.processScreenshot(root.target)
             }
         }
     }
