@@ -140,6 +140,17 @@ Singleton {
         mcStatusProc.execute(servers[index].host, servers[index].port)
     }
 
+    function normalizeLatency(value): int {
+        if (value == null || String(value).trim() === "")
+            return -1
+
+        const latency = Number(value)
+
+        return Number.isFinite(latency) && latency >= 0
+            ? Math.round(latency)
+            : -1
+    }
+
     Process {
         id: mcStatusProc
         running: false
@@ -178,6 +189,8 @@ Singleton {
                     online: false,
                     error: "Process failed: " + exitCode
                 }
+                
+                pcChecker.execute(root.servers[index].host)
                 return
             }
 
@@ -198,7 +211,7 @@ Singleton {
 
             if (mc.online) {
                 root.servers[index].lastChecked = new Date()
-                root.servers[index].latency = Math.round(Number(mc.latency_ms)) ?? -1
+                root.servers[index].latency = root.normalizeLatency(mc.latency_ms)
                 root.servers[index].serverOn = mc.online ?? false
                 root.servers[index].checking = false
 
@@ -249,10 +262,11 @@ Singleton {
 
             //console.log(`server index ${root.serverIndex} is ${root.servers[index].serverOn ? "Live" : "Dead"}`)
 
-            const ms = parseFloat(buffer)
+            const ms = root.normalizeLatency(buffer)
+            const online = exitCode === 0 && ms >= 0
 
-            root.servers[index].serverOn = buffer.length > 0
-            root.servers[index].latency = root.servers[index].serverOn ? Math.round(ms) : -1
+            root.servers[index].serverOn = online
+            root.servers[index].latency = online ? ms : -1
 
             root.servers[index].lastChecked = new Date()
             root.servers[index].checking = false

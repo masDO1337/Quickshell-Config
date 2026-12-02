@@ -245,9 +245,10 @@ Tooltip {
                 spacing: 6
 
                 Text {
-                    text: `Last checked: ${Qt.formatDateTime(root.modelData.lastChecked, "hh : mm")}`
+                    text: `Last checked: ${root.modelData?.lastChecked ? Qt.formatDateTime(root.modelData?.lastChecked, "hh : mm") : ""}`
                     color: "#808080"
                     font.pixelSize: 12
+                    visible: root.modelData?.lastChecked !== null
                 }
 
                 Text {

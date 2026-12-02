@@ -9,15 +9,17 @@ Singleton {
     id: root
 
     property WifiNetwork network: null
+    property string networkName: ""
     
     property Message message: Message {
         title: "Wi-Fi password"
-        message: `Enter password for network: ${root.network?.name}`
+        message: `Enter password for network: ${root.networkName}`
         supplementaryMessage: ""
         inputs: [
             Input {
                 name: "psk"
                 prompt: "Password: "
+                focus: true
                 required: true
                 isPassword: true
             }
@@ -37,6 +39,7 @@ Singleton {
 
         message.clear()
         network = n
+        networkName = n.name
 
         if (!Dialog.request(message)) {
             network = null

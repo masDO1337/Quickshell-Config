@@ -55,6 +55,8 @@ ColumnLayout {
 
         selectByMouse: true
 
+        focus: root.input.focus
+
         echoMode: root.input?.isPassword
             ? TextInput.Password
             : TextInput.Normal

@@ -25,6 +25,8 @@ Singleton {
         if (state === Screenshot.Completed || state === Screenshot.Failed || state === Screenshot.Cancelled) {
 
             Quickshell.execDetached(["rm", tempPath])
+            outputPath = ""
+            captureScale = 1.0
             scrreenshot = null
 
             state = Screenshot.Idle
@@ -56,6 +58,15 @@ Singleton {
 
     function cancel() {
         if (!running && state === Screenshot.Cancelled) return
+        if (state === Screenshot.Capturing) {
+            screenshot.running = false
+        }
+        if (state === Screenshot.Cropping) {
+            screenshotProcess.running = false
+        }
+        if (state === Screenshot.Selecting) {
+            scrreenshot.close()
+        }
         state = Screenshot.Cancelled
     }
 
