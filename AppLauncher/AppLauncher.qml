@@ -71,7 +71,7 @@ PanelWindow {
             UI.Input {
                 id: input
                 prompt: "App"
-                d: "Type to search..."
+                placeholder: "Type to search..."
                 onTextChanged: {
                     Services.AppLauncher.input = text
                     output.currentIndex = 0

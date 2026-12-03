@@ -6,7 +6,7 @@ Rectangle {
     id: root
     property alias text: input.text
     property alias prompt: prompt.text
-    property alias d: d.text
+    property alias placeholder: placeholder.text
 
     property bool inputFocus: true
     property bool isPassword: false
@@ -68,7 +68,7 @@ Rectangle {
                 onAccepted: root.submitted()
 
                 Text {
-                    id: d
+                    id: placeholder
                     anchors.fill: parent
                     text: ""
                     color: Theme.muted
