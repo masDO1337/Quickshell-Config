@@ -14,7 +14,7 @@ PanelWindow {
     focusable: false
 
     implicitWidth: 580
-    implicitHeight: 480
+    implicitHeight: 460
     
     color: 'transparent'
 
@@ -70,7 +70,7 @@ PanelWindow {
 
             UI.Input {
                 id: input
-                prompt: "APP"
+                prompt: "App"
                 d: "Type to search..."
                 onTextChanged: {
                     Services.AppLauncher.input = text
@@ -78,17 +78,19 @@ PanelWindow {
                 }
                 onPressed: event => {
                     if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab) {
-                        event.accepted = true;
-                        output.currentIndex = Math.min(output.currentIndex + 1, output.count - 1);
-                        output.positionViewAtIndex(output.currentIndex, ListView.Contain);
+                        event.accepted = true
+                        output.currentIndex = Math.min(output.currentIndex + 1, output.count - 1)
+                        output.positionViewAtIndex(output.currentIndex, ListView.Contain)
+                    
                     } else if (event.key === Qt.Key_Up) {
-                        event.accepted = true;
-                        output.currentIndex = Math.max(output.currentIndex - 1, 0);
-                        output.positionViewAtIndex(output.currentIndex, ListView.Contain);
+                        event.accepted = true
+                        output.currentIndex = Math.max(output.currentIndex - 1, 0)
+                        output.positionViewAtIndex(output.currentIndex, ListView.Contain)
+
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        event.accepted = true;
+                        event.accepted = true
                         if (output.currentIndex >= 0) {
-                            const entry = Services.AppLauncher.filteredApps.values[output.currentIndex];
+                            const entry = Services.AppLauncher.filteredApps.values[output.currentIndex]
                             if (entry) root.appRun(entry)
                         }
                     }

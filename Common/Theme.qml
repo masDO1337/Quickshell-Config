@@ -10,7 +10,6 @@ Singleton {
 
     readonly property color foreground: "#ffffff"
     readonly property color muted: "#828282"
-    readonly property color accent: "#f3a6a6"
 
     readonly property color success: "#a6f3b5"
     readonly property color error: "#f3a6a6"
