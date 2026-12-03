@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.Common
+import qs.Common.UI as UI
 
 ClippingRectangle {
     id: root
@@ -13,9 +14,9 @@ ClippingRectangle {
     required property int index
     required property var screen
 
-    property string urgencyColor: modelData.urgency === NotificationUrgency.Critical ? "#f3a6a6" : modelData.urgency === NotificationUrgency.Normal ? "#afafaf" : '#1c1c1c'
-    property bool runTimer: Hyprland.focusedMonitor === Hyprland.monitorFor(screen) && !hovered && modelData.closed && modelData.urgency !== NotificationUrgency.Critical
-    property int intervalTimer: modelData.expireTimeout > 0 ? modelData.expireTimeout : modelData.urgency === NotificationUrgency.Normal ? 6000 : 4000
+    property color urgencyColor: modelData.urgency === NotificationUrgency.Critical ? Theme.error : modelData.urgency === NotificationUrgency.Normal ? Theme.border : Theme.surface
+    property bool runTimer: Hyprland.focusedMonitor === Hyprland.monitorFor(screen) && !hovered && modelData.tracked && modelData.urgency !== NotificationUrgency.Critical
+    property int intervalTimer: modelData.expireTimeout > 0 ? Math.round(modelData.expireTimeout * 1000) : modelData.urgency === NotificationUrgency.Normal ? 6000 : 4000
 
     Layout.fillWidth: true
     implicitHeight: content.implicitHeight
@@ -112,32 +113,9 @@ ClippingRectangle {
                 }
             }
 
-            Rectangle {
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
-                radius: 16
-                color: closeHover.containsMouse ? Theme.muted : Theme.surface
-
-                Behavior on color {
-                    ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
-                }
-                
-                VectorImage {
-                    id: image
-                    width: 16
-                    height: 16
-                    preferredRendererType: VectorImage.CurveRenderer
-                    anchors.centerIn: parent
-                    source: Qt.resolvedUrl(Quickshell.shellPath("Icons/x.svg"))
-                }
-
-                MouseArea {
-                    id: closeHover
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: () => root.modelData.dismiss()
-                }
+            UI.Button {
+                source: Qt.resolvedUrl(Quickshell.shellPath("Icons/x.svg"))
+                onClicked: () => root.modelData.dismiss()
             }
         }
 
@@ -188,34 +166,13 @@ ClippingRectangle {
                 Repeater {
                     model: root.modelData?.actions
 
-                    Rectangle {
-                        id: actionBtn
+                    UI.Button {
                         required property NotificationAction modelData
 
-                        Layout.preferredHeight: 26
                         Layout.fillWidth: true
-                        radius: 6
-                        color: actionHover.containsMouse ? Theme.muted : Theme.surface
 
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
-                        }
-
-                        Text {
-                            id: actionText
-                            anchors.centerIn: parent
-                            text: actionBtn.modelData.text || ""
-                            color: Theme.foreground
-                            font.pixelSize: 16
-                        }
-
-                        MouseArea {
-                            id: actionHover
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: actionBtn.modelData.invoke()
-                        }
+                        text: modelData.text || ""
+                        onClicked: modelData.invoke()
                     }
                 }
             }
