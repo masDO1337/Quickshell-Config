@@ -5,14 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
-import "Bar"
-import "AppLauncher"
-import "Notifications"
-import "PowerMenu"
-import "Dialog"
-import "Screenshot"
-import "Wallpaper"
-import "services" as Services
+import qs.services as Services
 
 ShellRoot {
     id: root
@@ -21,96 +14,64 @@ ShellRoot {
         void Services.Polkit.agent
     }
 
-    property list<Bar> bar: []
-    property list<AppLauncher> appLauncher: []
-    property list<PowerMenu> powerMenu: []
-    property list<Screenshot> screenshot: []
-    property list<Wallpapers> wallpapers: []
+    property list<ScreenContext> screens: []
 
-    function remove(list, item) {
-        const index = list.indexOf(item)
-        if (index !== -1) list.splice(index, 1)
+    function add(screen: ScreenContext) {
+        screens.push(screen)
+    }
+
+    function remove(screen: ScreenContext) {
+        const index = screens.indexOf(screen)
+        if (index !== -1) screens.splice(index, 1)
     }
     
-    function toggle(list) {
-        for (let item of list) {
-            if (Hyprland.focusedMonitor == Hyprland.monitorFor(item.screen)) item.toggle()     
+    function getScreen(): ScreenContext{
+        for (let screen of screens) {
+            if (Hyprland.focusedMonitor == Hyprland.monitorFor(screen.modelData)) return screen
         }
+        return null
     }
 
     IpcHandler {
         target: "toggle"
-        function power() { root.toggle(root.powerMenu) }
-        function launcher() { root.toggle(root.appLauncher) }
-        function screenshot() { root.toggle(root.screenshot) }
-        function wallpapers() { root.toggle(root.wallpapers) }
+        function power() {
+            const screen = root.getScreen()
+            if (!screen) return
+            screen.powerMenu.toggle()
+        }
+
+        function launcher() {
+            const screen = root.getScreen()
+            if (!screen) return
+            screen.appLauncher.toggle()
+        }
+
+        function screenshot() {
+            const screen = root.getScreen()
+            if (!screen) return
+            screen.screenshot.toggle()
+        }
+
+        function wallpapers() {
+            const screen = root.getScreen()
+            if (!screen) return
+            screen.wallpapers.toggle()
+        }
+        
         function sound() { 
-            for (let item of root.bar) {
-                if (Hyprland.focusedMonitor == Hyprland.monitorFor(item.screen)) item.sound.toggle()     
-            }
+            const screen = root.getScreen()
+            if (!screen) return
+            screen.bar.sound.toggle()
         }
     }
 
     Variants {
         model: Quickshell.screens
 
-        Scope {
-            id: scope
-            property ShellScreen modelData
-
-            Dialog { screen: scope.modelData }
-
-            Notifications { screen: scope.modelData }
-
-            Bar {
-                id: bar 
-                screen: scope.modelData
-                Component.onCompleted: root.bar.push(bar)
-                Component.onDestruction: root.remove(root.bar, bar)
-            }
-            
-            property Wallpaper wallpaper: Wallpaper {
-                screen: scope.modelData
-            }
-
-            Wallpapers {
-                id: wallpapers
-                screen: scope.modelData
-                currentWallpaper: scope.wallpaper
-                Component.onCompleted: root.wallpapers.push(wallpapers)
-                Component.onDestruction: root.remove(root.wallpapers, wallpapers)
-            }
-
-            Screenshot {
-                id: screenshot
-                screen: scope.modelData
-                Component.onCompleted: root.screenshot.push(screenshot)
-                Component.onDestruction: root.remove(root.screenshot, screenshot)
-            }
-
-            AppLauncher {
-                id: appLauncher
-                screen: scope.modelData
-                Component.onCompleted: root.appLauncher.push(appLauncher)
-                Component.onDestruction: root.remove(root.appLauncher, appLauncher)
-
-                Connections {
-                    target: bar.appLauncher
-                    function onToggle() { appLauncher.toggle() }
-                }
-            }
-
-            PowerMenu {
-                id: powerMenu
-                screen: scope.modelData
-                Component.onCompleted: root.powerMenu.push(powerMenu)
-                Component.onDestruction: root.remove(root.powerMenu, powerMenu)
-
-                Connections {
-                    target: bar.powerMenu
-                    function onToggle() { powerMenu.toggle() }
-                }
-            }
+        ScreenContext {
+            id: screenContext
+            Component.onCompleted: root.add(screenContext)
+            Component.onDestruction: root.remove(screenContext)
         }
     }
 }
