@@ -83,7 +83,7 @@ PanelWindow {
     function setWallpaper(sorcePath, save = true) {
         currentWallpaper.sourcePath = sorcePath
         if (save) {
-            Services.Wallpapers.save(root.screen.name, sorcePath)
+            Services.Wallpapers.save(root.screen.name, "file", sorcePath)
         }
     }
 
@@ -135,10 +135,10 @@ PanelWindow {
                 }
 
                 UI.Button {
-                    text: Services.Wallpapers.isRandom(root.screen.name) ? "Random: On" : "Random: Off"
+                    text: Services.Wallpapers.getMode(root.screen.name) === "random" ? "Random: On" : "Random: Off"
                     onClicked: () => {
                         root.setWallpaper(Services.Wallpapers.getRandomFilePath(), false)
-                        Services.Wallpapers.save(root.screen.name, "")
+                        Services.Wallpapers.save(root.screen.name, "random", "")
                         wallpaperList.getCurrentWallpaperModeAndIndex()
                     }
                 }
@@ -146,7 +146,8 @@ PanelWindow {
                 UI.Button {
                     text: "Clear"
                     onClicked: () => {
-                        root.setWallpaper("")
+                        root.setWallpaper("", false)
+                        Services.Wallpapers.save(root.screen.name, "none", "")
                         wallpaperList.getCurrentWallpaperModeAndIndex()
                     }
                 }

@@ -55,27 +55,32 @@ Singleton {
     }
 
     function get(name) {
-        if (screens.hasOwnProperty(name) === false) return getRandomFilePath()
-        const path = screens[name].path === "" ? getRandomFilePath() : screens[name].path
-        return path
+        if (!screens.hasOwnProperty(name)) return ""
+
+        if (screens[name].mode === "random") return getRandomFilePath()
+        if (screens[name].mode === "file") return screens[name].path
+        if (screens[name].mode === "none") return ""
+        return ""
     }
 
-    function save(name, path) {
-        if (screens.hasOwnProperty(name) === false) {
-            screens[name] = { path: path }
-        } else {
-            screens[name].path = path
-        }
+    function getMode(name) : bool {
+        const s = Object.assign({}, adapter.screens)
+        if (s.hasOwnProperty(name) === false) return "none"
+        return s[name].mode
+    }
+
+    function save(name: string, mode = "none", path = "") {
+        if (!name || !( mode === "none" || mode === "random" || mode === "file" )) return
+
+        if (screens.hasOwnProperty(name)) {
+            screens[name].mode = mode
+            screens[name].path = mode === "file" ? path : ""
+        } else screens[name] = { mode: mode, path: path }
+
         adapter.screens = Object.assign({}, screens)
     }
 
-    function isRandom(name) : bool {
-        const s = Object.assign({}, adapter.screens)
-        if (s.hasOwnProperty(name) === false) return true
-        return s[name].path === "" ? true : false
-    }
-
-    function getRandomFilePath() {
+    function getRandomFilePath(): string {
 
         if (wallpaperModel.count === 0)
             return ""
