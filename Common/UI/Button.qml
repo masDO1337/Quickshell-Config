@@ -17,6 +17,7 @@ Rectangle {
     property alias mouse: m
     property var acceptedButtons: Qt.LeftButton
     signal clicked(MouseEvent event)
+    signal entered()
 
     implicitWidth: row.implicitWidth + 14
     implicitHeight: row.implicitHeight + 14
@@ -57,5 +58,6 @@ Rectangle {
         acceptedButtons: root.acceptedButtons
         cursorShape: Qt.PointingHandCursor
         onClicked: (event) => root.clicked(event)
+        onEntered: () => root.entered()
     }
 }

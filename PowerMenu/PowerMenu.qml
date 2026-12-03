@@ -4,8 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import Quickshell.Hyprland
-import "UI" as UI
+import qs.Common
+import qs.Common.UI as UI
 
 PanelWindow {
     id: root
@@ -105,21 +107,17 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    ClippingRectangle {
         id: body
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         implicitWidth: Math.max(content.implicitWidth + 20, 50)
         implicitHeight: Math.max(content.implicitHeight + 20, 50)
 
-        Behavior on implicitWidth {
-            NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
-        }
-
         radius: 8
         border.width: 1
-        border.color: '#afafaf'
-        color: "#272727"
+        border.color: Theme.border
+        color: Theme.background
 
         ColumnLayout {
             id: content
@@ -134,15 +132,21 @@ PanelWindow {
                     required property int index
                     required property var modelData
 
-                    on: mouse.containsMouse || index === root.currentIndex
+                    property bool on: mouse.containsMouse || index === root.currentIndex
 
-                    text: modelData.text
+                    Layout.fillWidth: !on
+
+                    text: on ? modelData.text : ""
                     source: modelData.icon
+
+                    iconSize: 32
+                    textSize: 24
+
                     onClicked: () => {
                         Quickshell.execDetached(modelData.run)
                         root.off()
                     }
-                    onEntered: index => {root.currentIndex = index}
+                    onEntered: { root.currentIndex = index }
                 }
             }
         }
