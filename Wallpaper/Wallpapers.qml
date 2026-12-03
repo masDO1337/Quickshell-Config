@@ -30,6 +30,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
 
     property Wallpaper currentWallpaper: null
+    property string name: screen.name
 
     function toggle() {
         visible = !visible
@@ -83,7 +84,7 @@ PanelWindow {
     function setWallpaper(sorcePath, save = true) {
         currentWallpaper.sourcePath = sorcePath
         if (save) {
-            Services.Wallpapers.save(root.screen.name, "file", sorcePath)
+            Services.Wallpapers.save(root.name, "file", sorcePath)
         }
     }
 
@@ -135,10 +136,10 @@ PanelWindow {
                 }
 
                 UI.Button {
-                    text: Services.Wallpapers.getMode(root.screen.name) === "random" ? "Random: On" : "Random: Off"
+                    text: Services.Wallpapers.getMode(root.name) === "random" ? "Random: On" : "Random: Off"
                     onClicked: () => {
                         root.setWallpaper(Services.Wallpapers.getRandomFilePath(), false)
-                        Services.Wallpapers.save(root.screen.name, "random", "")
+                        Services.Wallpapers.save(root.name, "random", "")
                         wallpaperList.getCurrentWallpaperModeAndIndex()
                     }
                 }
@@ -147,7 +148,7 @@ PanelWindow {
                     text: "Clear"
                     onClicked: () => {
                         root.setWallpaper("", false)
-                        Services.Wallpapers.save(root.screen.name, "none", "")
+                        Services.Wallpapers.save(root.name, "none", "")
                         wallpaperList.getCurrentWallpaperModeAndIndex()
                     }
                 }
@@ -220,17 +221,12 @@ PanelWindow {
                     required property var modelData
                     required property int index
 
-                    readonly property bool isCurrent:
-                        wallpaperList.currentIndex === index
-
                     readonly property string filePath: modelData.filePath
 
+                    readonly property bool isCurrent: wallpaperList.currentIndex === index
                     readonly property bool isImage: /\.(png|jpe?g|webp)$/i.test(filePath)
-
                     readonly property bool isGif: filePath.endsWith(".gif")
-
                     readonly property bool isVideo: /\.(mp4|mkv|webm)$/i.test(filePath)
-
                     readonly property bool isShader: filePath.endsWith(".qsb")
 
                     width: 200
