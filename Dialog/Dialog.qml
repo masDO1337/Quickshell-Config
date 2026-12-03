@@ -141,6 +141,9 @@ PanelWindow {
 
                         Layout.fillWidth: true
 
+                        isPassword: modelData.isPassword
+                        inputFocus: modelData.focus && root.activeMonitor
+
                         text: modelData.value ?? ""
                         prompt: modelData.prompt ?? ""
 
@@ -148,7 +151,8 @@ PanelWindow {
                             if (modelData) modelData.value = text
                         }
 
-                        inputFocus: modelData.focus
+                        enabled: root.activeMonitor && (root.message?.responseRequired ?? false)
+
                         onSubmitted: root.submit()
                     }
                 }

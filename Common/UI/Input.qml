@@ -21,6 +21,7 @@ Rectangle {
 
     onVisibleChanged: updateFocus()
     onEnabledChanged: updateFocus()
+    onInputFocusChanged: updateFocus()
 
     Component.onCompleted: updateFocus()
 
