@@ -19,8 +19,9 @@ ClippingRectangle {
 
     Layout.fillWidth: true
     implicitHeight: content.implicitHeight
-    radius: 8
-    border.width: 1
+    
+    radius: Theme.radius
+    border.width: Theme.borderWidth
     border.color: urgencyColor
     color: Theme.background
 

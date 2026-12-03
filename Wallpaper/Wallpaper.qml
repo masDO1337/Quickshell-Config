@@ -23,7 +23,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-wallpaper"
 
     // global wallpaper source path, can be set by the user or randomly selected from the wallpapers directory.
-    property string sourcePath: { const path = Services.Wallpapers.get(root.screen.name); return path; }
+    property string sourcePath: { const path = Services.Wallpapers.get(screen.name); return path; }
 
     readonly property bool isImage: /\.(png|jpe?g|webp)$/i.test(sourcePath)
     readonly property bool isGif: sourcePath.endsWith(".gif")

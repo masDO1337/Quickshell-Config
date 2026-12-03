@@ -15,6 +15,7 @@ Singleton {
     readonly property color error: "#f3a6a6"
 
     readonly property int radius: 8
+    readonly property int borderWidth: 2
     readonly property int spacing: 10
 
     readonly property int animationFast: 150

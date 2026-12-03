@@ -114,8 +114,8 @@ PanelWindow {
         implicitWidth: Math.max(content.implicitWidth + 20, 50)
         implicitHeight: Math.max(content.implicitHeight + 20, 50)
 
-        radius: 8
-        border.width: 1
+        radius: Theme.radius
+        border.width: Theme.borderWidth
         border.color: Theme.border
         color: Theme.background
 

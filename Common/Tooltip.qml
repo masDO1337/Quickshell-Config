@@ -84,8 +84,8 @@ LazyLoader {
                 NumberAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
             }
             
-            radius: 8
-            border.width: 1
+            radius: Theme.radius
+            border.width: Theme.borderWidth
             border.color: Theme.border
             color: Theme.background
 
