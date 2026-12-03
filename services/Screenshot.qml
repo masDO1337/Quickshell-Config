@@ -139,8 +139,8 @@ Singleton {
                 return
             }
             
-            console.log(root.outputPath)
-            Quickshell.execDetached(["sh", "-c", `wl-copy < "${root.outputPath}"`])
+            //console.log(root.outputPath)
+            Quickshell.execDetached(["sh", "-c", `wl-copy --type image/png < "${root.outputPath}"`])
             notifyProcess.execute("Screenshot saved to clipboard", root.outputPath)
 
             root.state = Screenshot.Completed
