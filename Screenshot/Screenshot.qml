@@ -44,7 +44,6 @@ PanelWindow {
         visible = true
         grab.active = true
         Hyprland.refreshToplevels()
-        screencopy.captureFrame()
         target = Qt.vector4d(0, 0, 0, 0)
         workspace = monitor?.activeWorkspace
         windows = workspace?.toplevels.values
@@ -71,11 +70,14 @@ PanelWindow {
         }
     }
 
-    ScreencopyView {
-        id: screencopy
+    Image {
         anchors.fill: parent
-        captureSource: root.screen
-        paintCursor: false
+
+        source: root.visible ? Services.Screenshot.tempPath : ""
+
+        cache: false
+        asynchronous: false
+        fillMode: Image.Stretch
     }
 
     // Shader overlay  

@@ -57,12 +57,12 @@ Singleton {
     }
 
     function cancel() {
-        if (!running && state === Screenshot.Cancelled) return
-        if (state === Screenshot.Capturing) {
-            screenshot.running = false
+        if (!running || state === Screenshot.Cancelled) return
+        if (state === Screenshot.Capturing && screenshot.running) {
+            screenshot.signal(9)
         }
-        if (state === Screenshot.Cropping) {
-            screenshotProcess.running = false
+        if (state === Screenshot.Cropping && screenshotProcess.running) {
+            screenshotProcess.signal(9)
         }
         if (state === Screenshot.Selecting) {
             scrreenshot.close()
