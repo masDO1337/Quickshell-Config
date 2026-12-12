@@ -196,7 +196,7 @@ Tooltip {
                                     Layout.fillWidth: true
                                     text: node.modelData.name
                                     color: node.modelData.connected
-                                        ? Theme.accent
+                                        ? Theme.success
                                         : Theme.foreground
                                     font.pixelSize: 14
                                     elide: Text.ElideRight

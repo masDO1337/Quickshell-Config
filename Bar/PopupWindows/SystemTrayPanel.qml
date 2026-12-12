@@ -4,13 +4,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Services.SystemTray
 import qs.Common
 import qs.Common.UI as UI
 
 Tooltip {
     id: root
 
-    property var data: null
+    property SystemTrayItem data: null
 
     Item {
         anchors.fill: parent
@@ -85,7 +86,7 @@ Tooltip {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: modelData.isSeparator ? 1 : row.implicitHeight + 16
-                    color: modelData.isSeparator ? Theme.border : m.containsMouse ? Theme.hover : "transparent"
+                    color: modelData.isSeparator ? Theme.border : m.containsMouse ? Theme.muted : "transparent"
 
                     Behavior on color {
                         ColorAnimation { duration: 350; easing.type: Easing.OutCubic }

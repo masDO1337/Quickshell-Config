@@ -28,6 +28,7 @@ PanelWindow {
         grab.active = visible
         if (visible) {
             input.text = ""
+            Services.AppLauncher.input = ""
             output.currentIndex = 0
             output.positionViewAtIndex(output.currentIndex, ListView.Contain);
         }

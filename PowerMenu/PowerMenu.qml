@@ -136,6 +136,8 @@ PanelWindow {
 
                     Layout.fillWidth: !on
 
+                    color: on ? Theme.muted : Theme.surface
+
                     text: on ? modelData.text : ""
                     source: modelData.icon
 
