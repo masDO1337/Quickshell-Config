@@ -69,6 +69,7 @@ PanelWindow {
         Blocks.Network {}
         Blocks.Bluetooth {}
         Blocks.Battery {}
+        Blocks.Brightness {}
         Blocks.Sound { id: sound }
         Blocks.PowerMenu { id: powerMenu }
     }
