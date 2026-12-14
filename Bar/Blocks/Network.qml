@@ -6,6 +6,7 @@ import QtQuick.VectorImage
 import Quickshell
 import Quickshell.Networking
 import "../PopupWindows"
+import qs.services as Services
 import qs.Common
 import qs.Common.UI as UI
 
@@ -21,7 +22,18 @@ Item {
         id: box
         anchors.centerIn: parent
 
-        source: Networking.connectivity == NetworkConnectivity.Limited ? Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired-none.svg")) : Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired.svg"))
+        source: (Networking.connectivity == NetworkConnectivity.Limited
+            ? Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired-none.svg"))
+            : Services.Network.isWifi ? (
+                Services.Network.activeNetwork.signalStrength >= 0.6
+                ? Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi.svg"))
+                : Services.Network.activeNetwork.signalStrength >= 0.3
+                ? Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi-medium.svg"))
+                : Qt.resolvedUrl(Quickshell.shellPath("Icons/wifi-low.svg"))
+            ) : Qt.resolvedUrl(Quickshell.shellPath("Icons/network-wired.svg")))
+
+        text: Services.Network.isWifi ? Services.Network.networkName : ""
+        textColor: Theme.success
 
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: (mouse) => {

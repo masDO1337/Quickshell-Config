@@ -107,7 +107,7 @@ Tooltip {
                 Layout.fillWidth: true
                 Layout.margins: 20
                 Layout.topMargin: 0
-                implicitHeight: Math.min(contentHeight, 260)
+                implicitHeight: Math.max(Math.min(contentHeight, 260), 80)
                 clip: true
 
                 visible: root.enabled && count !== 0
@@ -118,45 +118,51 @@ Tooltip {
                     radius: 8
                     color: Theme.surface
                     visible: list.currentIndex >= 0
+
+                    Rectangle {
+                        width: 3
+                        height: parent.height - 16
+                        radius: 2
+                        color: Theme.muted
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
 
                 delegate: Item {
                     id: node
-                    required property var index
+                    required property int index
                     required property BluetoothDevice modelData
 
                     property bool showButtons: false
 
                     width: ListView.view.width
-                    implicitHeight: nodeColumn.implicitHeight + 10
+                    implicitHeight: nodeColumn.implicitHeight
 
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: () => node.showButtons = !node.showButtons
-                        onPositionChanged: () => list.currentIndex = node.index
+                        onEntered: () => list.currentIndex = node.index
                     }
 
                     ColumnLayout {
                         id: nodeColumn
                         anchors.fill: parent
-                        anchors.margins: 5
                         
                         RowLayout {
+                            Layout.margins: 5
+                            Layout.leftMargin: 10
+                            Layout.bottomMargin: node.showButtons ? 0 : 5
                             spacing: 8
 
-                            Item {
-                                width: 28
-                                height: 28
+                            IconImage {
                                 Layout.alignment: Qt.AlignVCenter
+                                implicitSize: 28
+                                source: Quickshell.iconPath(node.modelData?.icon ?? "", true)
                                 visible: Quickshell.iconPath(node.modelData?.icon ?? "", true) !== ""
-
-                                IconImage {
-                                    anchors.fill: parent
-                                    implicitSize: 28
-                                    source: Quickshell.iconPath(node.modelData?.icon ?? "", true)
-                                }
                             }
 
                             ColumnLayout {
@@ -167,7 +173,7 @@ Tooltip {
                                     Layout.fillWidth: true
                                     text: node.modelData?.name || node.modelData?.deviceName || node.modelData?.address || "Unknown"
                                     color: node.modelData?.connected ?? false
-                                        ? Theme.accent
+                                        ? Theme.success
                                         : list.currentIndex === node.index 
                                         ? Theme.foreground
                                         : Theme.muted
@@ -215,6 +221,9 @@ Tooltip {
 
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.margins: 5
+                            Layout.leftMargin: 10
+                            Layout.topMargin: node.showButtons ? 0 : 5
                             visible: node.showButtons
                             spacing: 8
 

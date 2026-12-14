@@ -16,9 +16,7 @@ Tooltip {
         implicitWidth: Math.max(360, column.implicitWidth)
         implicitHeight: column.implicitHeight
 
-        property list<WifiDevice> devices: Networking.devices.values.filter(n => n.type === DeviceType.Wifi)
-        property int selected: 0
-        property WifiDevice device: devices[selected]
+        property WifiDevice device: Services.Network.wifiDevice
 
         ColumnLayout {
             id: column
@@ -28,64 +26,30 @@ Tooltip {
             spacing: 0
 
             RowLayout {
-                Layout.fillWidth: true
                 Layout.margins: 20
-                spacing: 6
+                spacing: 8
 
                 ColumnLayout {
-                    Layout.fillWidth: true
                     spacing: 6
 
-                    RowLayout {
-                        spacing: 6
-                        
-                        Text {
-                            text: "WiFi:"
-                            color: Theme.foreground
-                            font.pixelSize: 16
-                            font.bold: true
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: root.device.name
-                            color: Theme.muted
-                            font.pixelSize: 16
-                        }
+                    Text {
+                        text: "Wifi"
+                        color: Theme.foreground
+                        font.pixelSize: 16
+                        font.bold: true
                     }
-
+                    
                     RowLayout {
-                        spacing: 6
-
+                        spacing: 4
+                        
                         Text {
                             text: "Mode:"
                             color: Theme.foreground
                             font.pixelSize: 12
-                            font.bold: true
                         }
 
                         Text {
-                            Layout.fillWidth: true
                             text: WifiDeviceMode.toString(root.device.mode)
-                            color: Theme.muted
-                            font.pixelSize: 12
-                            elide: Text.ElideRight
-                        }
-                    }
-
-                    RowLayout {
-                        spacing: 6
-
-                        Text {
-                            text: "Status:"
-                            color: Theme.foreground
-                            font.pixelSize: 12
-                            font.bold: true
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            text: ConnectionState.toString(root.device.state)
                             color: Theme.muted
                             font.pixelSize: 12
                             elide: Text.ElideRight
@@ -93,10 +57,37 @@ Tooltip {
                     }
                 }
 
-                UI.Toggle {
-                    acceptedButtons: Qt.LeftButton
-                    onClicked: () => {root.device.scannerEnabled = !root.device.scannerEnabled}
-                    checked: root.device.scannerEnabled
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                UI.Button {
+                    source: Qt.resolvedUrl(Quickshell.shellPath("Icons/angle-left.svg"))
+                    visible: Services.Network.canPrev
+                    onClicked: () => Services.Network.prevDevice()
+                }
+
+                Rectangle {
+
+                    Layout.preferredWidth: text.implicitWidth + 14
+                    Layout.preferredHeight: text.implicitHeight + 14
+                    
+                    radius: 6
+                    color: Theme.surface
+
+                    Text {
+                        id: text
+                        anchors.centerIn: parent
+                        text: root.device.name
+                        color: Theme.foreground
+                        font.pixelSize: 16
+                    }
+                }
+
+                UI.Button {
+                    source: Qt.resolvedUrl(Quickshell.shellPath("Icons/angle-right.svg"))
+                    visible: Services.Network.canNext
+                    onClicked: () => Services.Network.prevDevice()
                 }
             }
 
@@ -106,74 +97,81 @@ Tooltip {
                 color: Theme.border
             }
 
-            ColumnLayout {
-                visible: list.count > 0 || root.device.scannerEnabled
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.margins: 20
+                visible: root.enabled
 
                 Text {
                     Layout.fillWidth: true
-                    Layout.margins: 20
                     text: "Networks"
                     color: Theme.foreground
                     font.pixelSize: 14
                     font.bold: true
                 }
 
-                ListView {
-                    id: list
-                    Layout.fillWidth: true
-                    Layout.margins: 20
-                    Layout.topMargin: 0
-                    Layout.preferredHeight: 260
-                    clip: true
+                UI.Button {
+                    text: root.device.scannerEnabled ? "Stop" : "Scan"
+                    textSize: 12
 
-                    model: root.device.networks
+                    onClicked: () => {root.device.scannerEnabled = !root.device.scannerEnabled}
+                }
+            }
 
-                    highlight: Rectangle {
-                        radius: 8
-                        color: Theme.surface
-                        visible: list.currentIndex >= 0
+            ListView {
+                id: list
+                Layout.fillWidth: true
+                Layout.margins: 20
+                Layout.topMargin: 0
+                implicitHeight: Math.min(contentHeight, 260)
+                clip: true
 
-                        Rectangle {
-                            width: 3
-                            height: 24
-                            radius: 2
-                            color: Theme.muted
-                            anchors.left: parent.left
-                            anchors.leftMargin: 2
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
+                visible: count > 0
+
+                model: root.device.networks
+
+                highlight: Rectangle {
+                    radius: 8
+                    color: Theme.surface
+                    visible: list.currentIndex >= 0
+
+                    Rectangle {
+                        width: 3
+                        height: parent.height - 16
+                        radius: 2
+                        color: Theme.muted
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                delegate: Item {
+                    id: node
+                    required property int index
+                    required property WifiNetwork modelData
+
+                    property bool showButtons: false
+
+                    width: ListView.view.width
+                    implicitHeight: nodeColumn.implicitHeight
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: () => node.showButtons = !node.showButtons
+                        onEntered: list.currentIndex = node.index
                     }
 
-                    delegate: Rectangle {
-                        id: node
-                        required property var index
-                        required property WifiNetwork modelData
-
-                        width: ListView.view.width
-                        implicitHeight: 42
-                        radius: 6
-
-                        color: "transparent"
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (node.modelData.security == WifiSecurityType.Open || node.modelData.known) {
-                                    node.modelData.connect()
-                                    return
-                                }
-
-                                Services.Network.requestPsk(node.modelData)
-                            }
-                            onPositionChanged: list.currentIndex = node.index
-                        }
+                    ColumnLayout {
+                        id: nodeColumn
+                        anchors.fill: parent
 
                         RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            Layout.margins: 5
+                            Layout.leftMargin: 10
+                            Layout.bottomMargin: node.showButtons ? 0 : 5
                             spacing: 8
 
                             VectorImage {
@@ -204,7 +202,7 @@ Tooltip {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: WifiSecurityType.toString(node.modelData.security)
+                                    text: ConnectionState.toString(node.modelData.state)
                                     color: Theme.muted
                                     font.pixelSize: 12
                                     elide: Text.ElideRight
@@ -212,39 +210,62 @@ Tooltip {
                             }
 
                             Text {
-                                text: ConnectionState.toString(node.modelData.state)
+                                text: WifiSecurityType.toString(node.modelData.security)
                                 color: Theme.muted
-                                font.pixelSize: 12
+                                font.pixelSize: 14
                                 elide: Text.ElideRight
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.margins: 5
+                            Layout.leftMargin: 10
+                            Layout.topMargin: node.showButtons ? 0 : 5
+                            visible: node.showButtons
+                            spacing: 8
+
+                            UI.Button {
+                                text: node.modelData?.connected ? "Disconnect" : "Connect"
+                                textSize: 12
+                                onClicked: {
+                                    if (node.modelData?.connected) {
+                                        node.modelData?.disconnect()
+                                        return
+                                    }
+
+                                    if (node.modelData.security == WifiSecurityType.Open || node.modelData.known) {
+                                        node.modelData.connect()
+                                        return
+                                    }
+
+                                    Services.Network.requestPsk(node.modelData)
+                                }
+                            }
+
+                            Item {
+                                Layout.fillWidth: true
                             }
 
                             UI.Button {
                                 source: Qt.resolvedUrl(Quickshell.shellPath("Icons/trash.svg"))
-                                visible: node.modelData.known
-
+                                visible: node.modelData.known ?? false
                                 onClicked: () => node.modelData.forget()
                             }
                         }
                     }
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: list.count === 0
-                        text: "No networks found"
-                        color: Theme.muted
-                        font.pixelSize: 12
-                    }
                 }
             }
 
-            UI.Button {
+            Text {
                 Layout.fillWidth: true
                 Layout.margins: 20
-                visible: root.device.connected
-
-                text: "Disconnect"
-
-                onClicked: () => root.device.disconnect()
+                Layout.topMargin: 0
+                horizontalAlignment: Text.AlignHCenter
+                visible: list.count === 0 && root.device.scannerEnabled
+                text: "No networks found"
+                color: Theme.muted
+                font.pixelSize: 12
             }
         }
     }
