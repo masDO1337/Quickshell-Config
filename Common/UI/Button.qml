@@ -25,6 +25,10 @@ Rectangle {
     radius: 6
     color: m.containsMouse ? Theme.muted : Theme.surface
 
+    Behavior on implicitWidth {
+        NumberAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
+    }
+
     Behavior on color {
         ColorAnimation { duration: Theme.animationFast; easing.type: Easing.OutCubic }
     }

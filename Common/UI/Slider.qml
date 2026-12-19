@@ -6,14 +6,12 @@ Slider {
     id: s
     anchors.fill: parent
 
-
-
     background: Rectangle {
         x: s.leftPadding
         y: s.topPadding + s.availableHeight / 2 - height / 2
         width: s.availableWidth
-        height: 4
-        radius: 2
+        height: 8
+        radius: 4
         color: Theme.surface
 
         Rectangle {
@@ -27,9 +25,9 @@ Slider {
     handle: Rectangle {
         x: s.leftPadding + s.visualPosition * (s.availableWidth - width)
         y: s.topPadding + s.availableHeight / 2 - height / 2
-        width: 6
-        height: 6
-        radius: 4
+        width: 16
+        height: 16
+        radius: 8
         color: Theme.foreground
         visible: s.pressed || s.hovered
     }
