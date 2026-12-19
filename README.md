@@ -1,74 +1,94 @@
 # Quickshell Config
 
-A personal Quickshell desktop configuration built for Hyprland. It provides a compact panel bar, app launcher, notifications, and power menu with a single shell entry point.
+A personal [Quickshell](https://quickshell.org/) desktop for Hyprland on Arch Linux. Each monitor gets its own bar and wallpaper. Keyboard shortcuts open the launcher, sound panel, screenshot tool, wallpaper picker, or power menu on the focused monitor.
 
-## Features
+The bar shows workspaces, a clock, package updates, media controls, notification history, server status, and a system tray. It also provides controls for networking, Bluetooth, power profiles, brightness, and audio.
 
-- **Top status bar** with workspaces, clock, update status, media info, tray, network, Bluetooth, battery, and sound controls
-- **App launcher** with search and keyboard navigation
-- **Notification popups and center** for desktop notifications
-- **Power menu** for logout, shutdown, reboot, and suspend actions
-- **Wallpaper picker** for static images, videos, and GIFs, with random and clear options
-- **Multi-monitor support** with independent panels per display
-- **Screenshot utility** with region/window selection and dimming overlay
-- **Extra helper script** for Minecraft server status checks
+## Quick start
 
-## Project layout
+Start from a working Hyprland session. These commands use the default Quickshell config directory. If you already have a config there, keep it and use the alternate path below.
 
-- `shell.qml` — main Quickshell entry point
-- `Bar/` — status bar implementation and blocks
-- `AppLauncher/` — searchable application launcher UI
-- `Notifications/` — notification popup and handling
-- `PowerMenu/` — power actions and menu UI
-- `Dialog/` — dialog/authentication integration
-- `Screenshot/` — screenshot utility with region/window selection
-- `Wallpaper/` — per-monitor wallpaper display and picker
-- `services/` — application/service logic used by the UI
-- `scripts/` — helper scripts, including `mcserver.py`
+```sh
+sudo pacman -S --needed git quickshell qt6-multimedia polkit
+mkdir -p "$HOME/Pictures/Wallpaper" "$HOME/Pictures/Screenshots"
+git clone https://github.com/masDO1337/Quickshell-Config.git "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell"
+```
 
-## Requirements
+This config runs its own [notification server](services/Notifications.qml) and [Polkit agent](services/Polkit.qml). Stop any other notification daemon (such as Dunst) and graphical Polkit agent for this session before starting the shell.
 
-### Core Dependencies
+Run `qs` in a terminal. Once the bar appears, try `qs ipc call toggle launcher` in a second terminal.
 
-- `hyprland` — Wayland compositor and window manager
-- `quickshell` — Qt-based shell/compositor UI layer
-- `qt6-base` — Qt 6 libraries
-- `qt6-multimedia` — video wallpaper playback
-- `dbus` — D-Bus session daemon
+**Already using Quickshell?** Clone the repository to a separate directory and use [Quickshell’s path option](https://quickshell.org/docs/v0.3.2/guide/introduction/) for both launch and IPC. Stop your other shell first if it provides the same desktop services.
 
-### System Services
+```sh
+git clone https://github.com/masDO1337/Quickshell-Config.git "$HOME/Quickshell-Config"
+qs -p "$HOME/Quickshell-Config/shell.qml"
+```
 
-- `pipewire` `wireplumber` — Audio control and management
-- `upower` — Battery and power information
-- `bluez` — Bluetooth controls
-- `polkit` — Authentication for privileged actions
-- `dunst` or similar — Notification daemon
+For that installation, replace `qs` in the examples below with `qs -p "$HOME/Quickshell-Config/shell.qml"`.
 
-### Optional Components
+## Hyprland shortcuts
 
-The following Arch Linux packages are required for specific features:
+For a default installation using `hyprland.conf`, add the lines you want. Skip `exec-once` if you already start Quickshell elsewhere. The bindings are examples and can be changed to avoid conflicts.
 
-- `iwd` — Wi-Fi connectivity and `iwctl` command for the Wi-Fi panel
-- `pacman-contrib` — Provides `checkupdates` for repository update checks
-- `paru` — AUR helper for AUR updates and package management
-- `kitty` — Terminal emulator for launching package updates
-- `python` — Python runtime for helper scripts
-- `python-mcstatus` — Optional, for Minecraft server status checks (enable in `services/ServerStatus.qml`)
-- `grim` — Screenshot capture tool for Wayland
-- `wl-clipboard` — Provides `wl-copy` for clipboard integration
-- `imagemagick` — Provides `magick` for image manipulation
-- `libnotify` — Provides `notify-send` for desktop notifications
+```ini
+exec-once = qs
 
-Media players must support MPRIS D-Bus interface for media controls in the status bar.
+bind = SUPER, SPACE, exec, qs ipc call toggle launcher
+bind = SUPER, V, exec, qs ipc call toggle sound
+bind = , Print, exec, qs ipc call toggle screenshot
+bind = SUPER, W, exec, qs ipc call toggle wallpapers
+bind = SUPER SHIFT, E, exec, qs ipc call toggle power
+```
 
-## Usage
+All five commands use the [IPC handler](https://quickshell.org/docs/v0.3.2/types/Quickshell.Io/IpcHandler/) in [shell.qml](shell.qml). The first argument after `call` is the target (`toggle`), and the second is the function to run.
 
-1. Place this directory in your Quickshell config location.
-2. Use the configured keyboard shortcuts and bar controls to open the launcher, notifications, and power menu.
-3. Put wallpaper files in `~/Pictures/Wallpaper`. Supported formats are PNG/JPG/JPEG images, MP4/MKV/WebM videos, and GIFs. Videos play muted and loop.
-4. Ensure Quickshell is started in your Hyprland session.
-5. Open the wallpaper picker using the `toggle wallpapers` Quickshell IPC action. Use the Image, Video, and GIF filters to browse; select a thumbnail to apply it, or use Random or Clear. With no wallpaper selected, the shell displays its built-in shader background.
+## Feature dependencies
 
-## Notes
+Install the tools you need and make sure the corresponding services are running.
 
-This configuration is a personal setup and is intended as a base for customization. The styling and controls are intentionally minimal and easy to adjust for your own workflow.
+| Feature | Arch packages and setup |
+| --- | --- |
+| Audio and media | `pipewire` and `wireplumber` for audio, `pavucontrol` for the external mixer. Playback controls require an MPRIS player. |
+| Network | `networkmanager` for [Quickshell.Networking](https://quickshell.org/docs/v0.3.2/types/Quickshell.Networking/Networking/), plus `iproute2` and `jq` to identify the active interface. Standalone iwd or systemd-networkd cannot populate the device list. |
+| Bluetooth | `bluez` with the Bluetooth service running |
+| Battery and power profiles | `upower` for battery status and `power-profiles-daemon` or a compatible provider for profiles |
+| Brightness | `brightnessctl` and a writable backlight device. Scroll over the brightness icon to adjust it. |
+| Package updates | `pacman-contrib` supplies `checkupdates`. AUR checks use `paru -Qua`, and the update action runs `paru` in `kitty`. |
+| Screenshots | `grim`, `imagemagick`, `wl-clipboard`, and `libnotify` |
+| Power menu | Lock runs `hyprlock`. Logout runs `uwsm stop` and assumes a UWSM session. Reboot and Power Off use `systemctl`. |
+| Server status | `iputils` and `gawk` for ping checks, plus the Python environment below for Minecraft Java servers |
+
+## Wallpapers
+
+Place files directly in `~/Pictures/Wallpaper/`. Open the picker on the monitor you want to change, choose a category, and select a thumbnail. **Random** enables random selection. **Clear** restores the built-in ambient shader.
+
+| Category | Supported files |
+| --- | --- |
+| Image | `.jpg`, `.jpeg`, `.png`, `.webp` |
+| Video | `.mp4`, `.mkv`, `.webm` (muted and looping) |
+| GIF | `.gif` |
+| Shader | Compiled Qt fragment shaders (`.qsb`). Compile raw `.frag` files before adding them. |
+
+The [wallpaper service](services/Wallpapers.qml) saves each monitor’s selection in `screens-status.json` in the Quickshell cache.
+
+## Screenshots
+
+Create the output directory with `mkdir -p ~/Pictures/Screenshots` if you skipped the default setup. Open the screenshot tool and drag to capture a region, or click a window to select it. Press **Esc** to cancel. The [capture service](services/Screenshot.qml) saves a PNG in `~/Pictures/Screenshots/` and copies it to the clipboard.
+
+## Minecraft server status
+
+The [server status service](services/ServerStatus.qml) runs [mcserver.py](scripts/mcserver.py) with the interpreter at `scripts/venv/bin/python`. Install `python` and `python-pip`, then run these commands from the repository root.
+
+```sh
+python -m venv scripts/venv
+scripts/venv/bin/python -m pip install mcstatus
+```
+
+Click **+** on the bar to enter an IPv4 address and port. Once a server is listed, left-click it for details, right-click to refresh, or middle-click to add another server.
+
+## Customization
+
+- Edit [Common/Theme.qml](Common/Theme.qml) for shared colors and [Bar/Bar.qml](Bar/Bar.qml) to rearrange widgets.
+- Change the commands in [PowerMenu/PowerMenu.qml](PowerMenu/PowerMenu.qml) if you use a different locker or session manager.
+- Start with [ScreenContext.qml](ScreenContext.qml) to see how each monitor’s panels are created.
