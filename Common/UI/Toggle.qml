@@ -8,7 +8,8 @@ Rectangle {
 
     property alias mouse: m
     property var acceptedButtons: Qt.LeftButton
-    property var onClicked: (event) => {}
+
+    signal clicked(MouseEvent event)
 
     implicitWidth: 60
     implicitHeight: 32
@@ -39,6 +40,6 @@ Rectangle {
         hoverEnabled: true
         acceptedButtons: root.acceptedButtons
         cursorShape: Qt.PointingHandCursor
-        onClicked: (event) => root.onClicked(event)
+        onClicked: (event) => root.clicked(event)
     }
 }

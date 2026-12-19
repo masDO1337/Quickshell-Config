@@ -16,6 +16,7 @@ Rectangle {
 
     property alias mouse: m
     property var acceptedButtons: Qt.LeftButton
+    
     signal clicked(MouseEvent event)
     signal entered()
 
