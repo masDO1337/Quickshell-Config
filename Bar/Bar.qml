@@ -68,6 +68,7 @@ PanelWindow {
         Blocks.SystemTray {}
         Blocks.Network {}
         Blocks.Bluetooth {}
+        Blocks.PowerProfile {}
         Blocks.Battery {}
         Blocks.Brightness {}
         Blocks.Sound { id: sound }
