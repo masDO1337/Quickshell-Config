@@ -171,7 +171,7 @@ ClippingRectangle {
 
                         Layout.fillWidth: true
 
-                        text: modelData.text || ""
+                        text: modelData.text || "Action"
                         onClicked: modelData.invoke()
                     }
                 }

@@ -17,14 +17,14 @@ PanelWindow {
     anchors.right: true
     margins.top: 30
 
-    implicitWidth: 380
+    implicitWidth: Math.max(380, column.implicitWidth + 10)
     implicitHeight: column.implicitHeight + 10
 
     color: 'transparent'
     //color: "red"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "quickshell-notifications"
 
     exclusionMode: ExclusionMode.Ignore
