@@ -13,7 +13,7 @@ Scope {
     property ShellScreen modelData
 
     Dialog { screen: root.modelData }
-    Notifications { screen: root.modelData }
+    Notifications { targetScreen: root.modelData }
 
     property Bar bar: Bar { screen: root.modelData }
     property Wallpaper wallpaper: Wallpaper { screen: root.modelData }

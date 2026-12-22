@@ -1,180 +1,189 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
-import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.Common
 import qs.Common.UI as UI
 
-ClippingRectangle {
-    id: root
-    required property Notification modelData
-    required property int index
-    required property var screen
+Rectangle {
+    id: card
+    required property var message
+    property QtObject liveEntry: null
+    signal closeRequested()
 
-    property color urgencyColor: modelData.urgency === NotificationUrgency.Critical ? Theme.error : modelData.urgency === NotificationUrgency.Normal ? Theme.border : Theme.surface
-    property bool runTimer: Hyprland.focusedMonitor === Hyprland.monitorFor(screen) && !hovered && modelData.tracked && modelData.urgency !== NotificationUrgency.Critical
-    property int intervalTimer: modelData.expireTimeout > 0 ? Math.round(modelData.expireTimeout * 1000) : modelData.urgency === NotificationUrgency.Normal ? 6000 : 4000
+    readonly property bool critical: message?.urgency === NotificationUrgency.Critical
+    readonly property color accent: critical ? Theme.error : Theme.border
+    readonly property string icon: message?.appIcon ?? ""
+    readonly property string iconUrl: !icon ? "" : icon.startsWith("/") ? "file://" + icon
+        : icon.includes("://") ? icon : Quickshell.iconPath(icon, true)
 
-    Layout.fillWidth: true
-    implicitHeight: content.implicitHeight
-    
+    implicitHeight: content.implicitHeight + 24
     radius: Theme.radius
-    border.width: Theme.borderWidth
-    border.color: urgencyColor
-    color: Theme.background
+    color: hover.hovered ? Theme.surface : Theme.background
+    border.width: liveEntry || critical ? Theme.borderWidth : 0
+    border.color: accent
+    clip: true
 
-    property alias hovered: hover.hovered
+    Behavior on color { ColorAnimation { duration: Theme.animationFast } }
 
-    HoverHandler {
-        id: hover
-        onHoveredChanged: {
-            if (hovered) progressBar.width = progressBar.initWidth
-        }
-    }
-
-    Timer {
-        id: timer
-        running: root.runTimer
-        interval: root.intervalTimer
-        onTriggered: {
-            root.modelData.expire()
-        }
+    HoverHandler { id: hover }
+    Binding {
+        target: card.liveEntry
+        property: "hovered"
+        value: hover.hovered
+        when: !!card.liveEntry
     }
 
     ColumnLayout {
         id: content
-        anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: 0
+        anchors.top: parent.top
+        anchors.margins: 12
+        spacing: 8
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: 10
-            spacing: 16
+            spacing: Theme.spacing
 
             Item {
-                Layout.preferredWidth: 64
-                Layout.preferredHeight: 64
+                Layout.preferredWidth: 44
+                Layout.preferredHeight: 44
+                Layout.alignment: Qt.AlignTop
 
-                ClippingRectangle {
+                Image {
+                    id: picture
                     anchors.fill: parent
-                    radius: 32
-                    color: "transparent"
-
-                    IconImage {
-                        anchors.centerIn: parent
-                        implicitSize: 64
-                        source: {
-                            const isImage = (root.modelData.image ?? "") !== ""
-                            const src = Quickshell.iconPath(root.modelData.appIcon ?? "", true)
-                            return isImage ? root.modelData.image : src !== "" ? src : root.modelData.appIcon
-                        }
-                    }
+                    source: card.message?.image || card.iconUrl
+                    sourceSize: Qt.size(88, 88)
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
                 }
 
-                IconImage {
-                    anchors.bottom: parent.bottom
-                    anchors.right: parent.right
-                    implicitSize: 24
-                    source: {
-                        const src = Quickshell.iconPath(root.modelData.appIcon ?? "", true)
-                        return src !== "" ? src : root.modelData.appIcon
+                Rectangle {
+                    anchors.fill: parent
+                    visible: picture.status !== Image.Ready
+                    color: Theme.surface
+                    radius: Theme.radius
+                    Text {
+                        anchors.centerIn: parent
+                        text: (card.message?.appName || "N").charAt(0).toUpperCase()
+                        color: card.accent
+                        font.bold: true
+                        font.pixelSize: 20
                     }
-                    visible: (root.modelData.image ?? "") !== ""
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                
+                Layout.minimumWidth: 0
+                spacing: 4
+
+                RowLayout {
+                    Layout.fillWidth: true
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: card.message?.appName || "Notification"
+                        textFormat: Text.PlainText
+                        font.pixelSize: 12
+                        color: card.critical ? Theme.error : Theme.border
+                        elide: Text.ElideRight
+                    }
+
+                    Text {
+                        visible: !card.liveEntry
+                        text: card.message?.time ? Qt.formatDateTime(new Date(card.message.time), "dd MMM  HH:mm") : ""
+                        font.pixelSize: 12
+                        color: Theme.border
+                    }
+                }
+
                 Text {
                     Layout.fillWidth: true
-                    text: root.modelData.summary ?? ""
-                    color: Theme.foreground
+                    text: card.message?.summary ?? ""
+                    visible: text.length > 0
+                    textFormat: Text.PlainText
                     font.pixelSize: 16
                     font.bold: true
+                    color: Theme.foreground
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
                     elide: Text.ElideRight
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    text: root.modelData.body ?? ""
-                    color: Theme.muted
+                    text: card.message?.body ?? ""
+                    visible: text.length > 0
+                    textFormat: Text.PlainText
                     font.pixelSize: 14
-                    elide: root.hovered ? Text.ElideNone : Text.ElideRight
-                    wrapMode: root.hovered ? Text.Wrap : Text.NoWrap
-                    maximumLineCount: root.hovered ? 99 : 1
-                    visible: text !== ""
+                    color: Theme.border
+                    wrapMode: Text.Wrap
+                    maximumLineCount: hover.hovered ? 99 : 3
+                    elide: Text.ElideRight
                 }
             }
 
             UI.Button {
-                source: Qt.resolvedUrl(Quickshell.shellPath("Icons/x.svg"))
-                onClicked: () => root.modelData.dismiss()
+                Layout.alignment: Qt.AlignTop
+                source: Quickshell.shellPath("Icons/x.svg")
+                onClicked: card.closeRequested()
             }
         }
 
-        Rectangle {
+        Flow {
+            id: actions
             Layout.fillWidth: true
-            implicitHeight: 1
-            color: root.urgencyColor
-            visible: root.modelData.body ?? "" !== ""
-        }
+            Layout.minimumWidth: 0
+            Layout.preferredHeight: implicitHeight
+            visible: buttons.count > 0
+            spacing: 6
 
-        Item {
-            Layout.fillWidth: true
-            Layout.margins: 0
-            Layout.preferredWidth: actionsRow.implicitWidth + 20
-            Layout.preferredHeight: actionsRow.implicitHeight + 20
+            Repeater {
+                id: buttons
+                model: card.liveEntry ? card.message?.actions : null
+                delegate: Rectangle {
+                    required property NotificationAction modelData
+                    width: Math.min(actions.width, label.implicitWidth + 24)
+                    height: 32
+                    radius: 6
+                    color: mouse.containsMouse ? Theme.muted : Theme.surface
+                    border.color: Theme.muted
+                    border.width: 1
 
-            Rectangle {
-                id: progressBar
-
-                property int initWidth: parent.width
-                
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-
-                width: parent.width
-                color: root.urgencyColor
-
-                SequentialAnimation {
-                    running: root.runTimer
-                    PauseAnimation { duration: 50 }
-                    NumberAnimation {
-                        target: progressBar
-                        property: "width"
-                        from: progressBar.initWidth
-                        to: 0
-                        duration: root.intervalTimer
+                    Text {
+                        id: label
+                        anchors.centerIn: parent
+                        width: Math.max(0, parent.width - 20)
+                        text: parent.modelData?.text || "Open"
+                        textFormat: Text.PlainText
+                        color: Theme.foreground
+                        font.pixelSize: 14
+                        elide: Text.ElideRight
                     }
-                }
-            }
-        
-            RowLayout {
-                id: actionsRow
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 6
-                visible: root.modelData?.actions.length > 0
 
-                Repeater {
-                    model: root.modelData?.actions
-
-                    UI.Button {
-                        required property NotificationAction modelData
-
-                        Layout.fillWidth: true
-
-                        text: modelData.text || "Action"
-                        onClicked: modelData.invoke()
+                    MouseArea {
+                        id: mouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: parent.modelData.invoke()
                     }
                 }
             }
         }
+    }
+
+    Rectangle {
+        visible: (card.liveEntry?.timeout ?? 0) > 0
+        x: card.radius
+        y: card.height - 5
+        height: 2
+        width: Math.max(0, card.width - 2 * card.radius) * (card.liveEntry?.remaining ?? 0)
+        color: card.accent
     }
 }

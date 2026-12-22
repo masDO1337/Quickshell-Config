@@ -1,48 +1,67 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services as Services
+import qs.Common
 
 PanelWindow {
-    id: notifications
+    id: window
+
+    required property ShellScreen targetScreen
+
+    screen: targetScreen
     
-    visible: Services.Notifications.length > 0
+    readonly property bool focused: !!targetScreen && (
+        Hyprland.focusedMonitor
+            ? targetScreen.name === Hyprland.focusedMonitor.name
+            : targetScreen === Quickshell.screens[0]
+    )
+
+    visible: focused && Services.Notifications.length > 0
     focusable: false
+    
+    color: "transparent"
     
     anchors.top: true
     anchors.right: true
-    margins.top: 30
-
-    implicitWidth: Math.max(380, column.implicitWidth + 10)
-    implicitHeight: column.implicitHeight + 10
-
-    color: 'transparent'
-    //color: "red"
-
+    margins.top: 36
+    margins.right: Theme.spacing
+    
+    implicitWidth: Math.min(400, Math.max(1, (screen?.width ?? 420) - 20))
+    implicitHeight: Math.max(1, Math.min(stack.height + 10, (screen?.height ?? 600) - 60))
+    
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-notifications"
-
+    
     exclusionMode: ExclusionMode.Ignore
 
-    ColumnLayout {
-        id: column
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: 5
-        spacing: 5
-        visible: Hyprland.focusedMonitor === Hyprland.monitorFor(notifications.screen)
+    Flickable {
+        id: viewport
+        anchors.fill: parent
+        clip: true
+        contentHeight: stack.height
+        boundsBehavior: Flickable.StopAtBounds
 
-        Repeater {
-            model: Services.Notifications.server.trackedNotifications
+        Column {
+            id: stack
+            width: viewport.width
+            spacing: 6
 
-            NotificationBox {
-                screen: notifications.screen
+            Repeater {
+                model: window.focused ? Services.Notifications.popups : null
+                onItemAdded: (index, item) => { if (index === 0) viewport.contentY = 0 }
+
+                NotificationBox {
+                    required property var entry
+                    width: stack.width
+                    message: entry.notice
+                    liveEntry: entry
+                    onCloseRequested: entry.notice.dismiss()
+                }
             }
         }
     }
