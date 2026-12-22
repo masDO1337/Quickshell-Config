@@ -19,26 +19,69 @@ Scope {
     property Wallpaper wallpaper: Wallpaper { screen: root.modelData }
     property Screenshot screenshot: Screenshot { screen: root.modelData }
 
-    property Wallpapers wallpapers: Wallpapers {
-        screen: root.modelData
-        currentWallpaper: root.wallpaper
-    }
+    property LazyLoader wallpapers: LazyLoader {
+        id: wallpapersLoader
 
-    property AppLauncher appLauncher: AppLauncher {
-        screen: root.modelData
+        function toggle() {
+            if (!active)
+                active = true
 
-        Connections {
-            target: root.bar.appLauncher
-            function onToggle() { root.appLauncher.toggle() }
+            item.toggle()
+        }
+
+        Wallpapers {
+            screen: root.modelData
+            currentWallpaper: root.wallpaper
+
+            onVisibleChanged: {
+                if (!visible)
+                    wallpapersLoader.active = false
+            }
         }
     }
 
-    property PowerMenu powerMenu: PowerMenu {
-        screen: root.modelData
+    property LazyLoader appLauncher: LazyLoader {
+    id: launcherLoader
 
-        Connections {
-            target: root.bar.powerMenu
-            function onToggle() { root.powerMenu.toggle() }
+        activeAsync: true
+
+        function toggle() {
+            item.toggle()
+        }
+
+        AppLauncher {
+            screen: root.modelData
+        }
+    }
+
+    Connections {
+        target: root.bar.appLauncher
+
+        function onToggle() {
+            root.appLauncher.toggle()
+        }
+    }
+
+    property LazyLoader powerMenu: LazyLoader {
+        id: powerLoader
+
+        function toggle() {
+            if (!active)
+                active = true
+
+            item.toggle()
+        }
+
+        PowerMenu {
+            screen: root.modelData
+        }
+    }
+
+    Connections {
+        target: root.bar.powerMenu
+
+        function onToggle() {
+            root.powerMenu.toggle()
         }
     }
 }
