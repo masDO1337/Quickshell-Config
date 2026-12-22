@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import qs.OSD
 import qs.services as Services
 
 ShellRoot {
@@ -63,6 +64,8 @@ ShellRoot {
             screen.bar.sound.toggle()
         }
     }
+
+    OSD {}
 
     Variants {
         model: Quickshell.screens
