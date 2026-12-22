@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.VectorImage
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Hyprland
@@ -129,7 +128,7 @@ ClippingRectangle {
         Item {
             Layout.fillWidth: true
             Layout.margins: 0
-            Layout.preferredWidth: actionsRow.implicitWidth
+            Layout.preferredWidth: actionsRow.implicitWidth + 20
             Layout.preferredHeight: actionsRow.implicitHeight + 20
 
             Rectangle {
