@@ -146,33 +146,12 @@ Rectangle {
             Repeater {
                 id: buttons
                 model: card.liveEntry ? card.message?.actions : null
-                delegate: Rectangle {
+                
+                UI.Button {
                     required property NotificationAction modelData
-                    width: Math.min(actions.width, label.implicitWidth + 24)
-                    height: 32
-                    radius: 6
                     color: mouse.containsMouse ? Theme.muted : Theme.surface
-                    border.color: Theme.muted
-                    border.width: 1
-
-                    Text {
-                        id: label
-                        anchors.centerIn: parent
-                        width: Math.max(0, parent.width - 20)
-                        text: parent.modelData?.text || "Open"
-                        textFormat: Text.PlainText
-                        color: Theme.foreground
-                        font.pixelSize: 14
-                        elide: Text.ElideRight
-                    }
-
-                    MouseArea {
-                        id: mouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: parent.modelData.invoke()
-                    }
+                    text: modelData?.text || "Open"
+                    onClicked: modelData.invoke()
                 }
             }
         }
