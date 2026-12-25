@@ -33,6 +33,7 @@ Item {
     BatteryPanel {
         id: panel
         parentItem: root
+        isHover: true
         hover: box.mouse.containsMouse
     }
 }

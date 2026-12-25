@@ -44,6 +44,7 @@ Item {
 
     Tooltip {
         parentItem: root
+        isHover: true
         hover: box.mouse.containsMouse
 
         Item {

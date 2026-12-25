@@ -3,15 +3,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Hyprland
 import qs.Common
 
 LazyLoader {
     id: root
 
     property Item parentItem: null
+    property bool isHover: false
     property bool hover: false
 
     onHoverChanged: {
+        if (!isHover) return
         if (hover) {
             loading = true
             hideTimer.stop()
@@ -20,11 +23,6 @@ LazyLoader {
     }
 
     active: false
-    
-    onActiveChanged: {
-        if (!hover && active) item.grabFocus = true
-        if (hover && active) item.grabFocus = false
-    }
 
     function toggle() {
         if (active) {
@@ -53,16 +51,19 @@ LazyLoader {
         }
 
         visible: true
-        grabFocus: false
-
-        onVisibleChanged: {
-            if (!visible && !root.hover && root.active) root.active = false
-        }
 
         color: "transparent"
 
         implicitWidth: body.implicitWidth
-        implicitHeight: body.implicitHeight 
+        implicitHeight: body.implicitHeight
+
+        HyprlandFocusGrab {
+            active: !root.isHover
+            windows: [ popup ]
+            onCleared: {
+                root.active = false
+            }
+        }
 
         Shortcut {
             sequence: "ESCAPE"
