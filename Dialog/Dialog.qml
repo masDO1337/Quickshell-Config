@@ -104,6 +104,7 @@ PanelWindow {
                         Layout.fillWidth: true
 
                         text: root.message?.message ?? ""
+                        wrapMode: Text.NoWrap
                         color: Theme.muted
 
                         font.pixelSize: 14
